@@ -16,8 +16,8 @@ import {
 import { app } from "@/lib/firebase.browser";
 import { LoadingScreen } from "@/components/common/loading-component";
 
-// Initialize Firebase Auth
-const auth = getAuth(app);
+// Initialize Firebase Auth only if app is configured
+const auth = app ? getAuth(app) : null;
 
 // Define the context type
 interface AuthContextType {
@@ -55,6 +55,13 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({
   >(null);
 
   useEffect(() => {
+    // If Firebase is not configured, skip auth loading
+    if (!auth) {
+      console.warn("Firebase Auth not configured - skipping auth check");
+      setLoading(false);
+      return;
+    }
+
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
 
@@ -78,9 +85,20 @@ export const AuthContextProvider: React.FC<AuthContextProviderProps> = ({
       }
 
       setLoading(false);
+    }, (error) => {
+      console.error("Auth state change error:", error);
+      setLoading(false);
     });
 
-    return () => unsubscribe();
+    // Timeout fallback: if Firebase doesn't respond in 5 seconds, stop loading
+    const timeoutId = setTimeout(() => {
+      setLoading(false);
+    }, 5000);
+
+    return () => {
+      unsubscribe();
+      clearTimeout(timeoutId);
+    };
   }, []);
 
   return (

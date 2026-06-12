@@ -36,6 +36,10 @@ const VEHICLES_COLLECTION = "vehicles";
  * Add a new vehicle for a driver
  */
 export async function addVehicle(vehicleData: VehicleInput): Promise<string> {
+  if (!db) {
+    throw new Error("Firestore not initialized");
+  }
+
   try {
     const docRef = await addDoc(collection(db, VEHICLES_COLLECTION), {
       ...vehicleData,
@@ -52,6 +56,11 @@ export async function addVehicle(vehicleData: VehicleInput): Promise<string> {
  * Get all vehicles for a specific driver
  */
 export async function getDriverVehicles(driverId: string): Promise<Vehicle[]> {
+  if (!db) {
+    console.warn("[VehicleService] Firestore not initialized, returning empty array");
+    return [];
+  }
+
   try {
     const q = query(
       collection(db, VEHICLES_COLLECTION),
@@ -76,9 +85,14 @@ export async function getDriverVehicles(driverId: string): Promise<Vehicle[]> {
     });
 
     return vehicles;
-  } catch (error) {
-    console.error("Error fetching driver vehicles:", error);
-    throw new Error("Failed to fetch vehicles");
+  } catch (error: any) {
+    console.error("[VehicleService] Error fetching driver vehicles:", error);
+    // Handle permission errors gracefully
+    if (error?.code === 'permission-denied' || error?.message?.includes('Missing or insufficient permissions')) {
+      console.warn("[VehicleService] Permission denied, returning empty array");
+      return [];
+    }
+    return [];
   }
 }
 
@@ -89,6 +103,10 @@ export async function updateVehicle(
   vehicleId: string,
   updates: Partial<VehicleInput>
 ): Promise<void> {
+  if (!db) {
+    throw new Error("Firestore not initialized");
+  }
+
   try {
     const vehicleRef = doc(db, VEHICLES_COLLECTION, vehicleId);
     await updateDoc(vehicleRef, updates);
@@ -102,6 +120,10 @@ export async function updateVehicle(
  * Delete a vehicle
  */
 export async function deleteVehicle(vehicleId: string): Promise<void> {
+  if (!db) {
+    throw new Error("Firestore not initialized");
+  }
+
   try {
     await deleteDoc(doc(db, VEHICLES_COLLECTION, vehicleId));
   } catch (error) {

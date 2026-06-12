@@ -1,695 +1,421 @@
-
 "use client";
 
-import { useEffect, useRef, useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { MutableRefObject } from "react";
 import { lookupTariffFare, getDefaultFare } from "@/lib/tariff-utils";
+import {
+  Coordinates,
+  formatCoordinates,
+  geocodeLocation,
+  getDrivingRoute,
+  haversineDistanceKm,
+  loadLeaflet,
+  parseCoordinates,
+  reverseGeocodeLocation,
+} from "@/lib/free-map-utils";
 
-const GOOGLE_MAPS_API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
-const BASEFARE = parseFloat(process.env.NEXT_PUBLIC_BASEFARE || '15');
-const PERKM = parseFloat(process.env.NEXT_PUBLIC_PERKM || '10');
-
-function loadGoogleMapsScript(apiKey: string, onAuthFailure?: () => void) {
-  if (typeof window === "undefined" || document.getElementById("google-maps-script")) return;
-  (window as any).gm_authFailure = () => onAuthFailure?.();
-  const script = document.createElement("script");
-  script.id = "google-maps-script";
-  script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=places,geometry`;
-  script.async = true;
-  script.onerror = () => onAuthFailure?.();
-  document.body.appendChild(script);
-}
+const DEFAULT_CENTER: Coordinates = { lat: 6.9551, lng: 126.2166 };
 
 interface MapComponentProps {
   startingPoint: string;
   destination: string;
-  startCoords?: { lat: number; lng: number } | null;
-  destCoords?: { lat: number; lng: number } | null;
+  startCoords?: Coordinates | null;
+  destCoords?: Coordinates | null;
   onFareChange?: (fare: number | null) => void;
   onFareCalculating?: (isCalculating: boolean) => void;
   onMapClick?: (data: { lat: number; lng: number; address?: string }) => void;
-  /** When start/from coords are set but label is missing or raw coords, map resolves place name and calls this */
   onStartingPointResolved?: (address: string) => void;
-  /** When destination coords are set but label is missing or raw coords, map resolves place name and calls this */
   onDestinationResolved?: (address: string) => void;
   startTracking?: boolean;
+  isUsingCurrentLocation?: boolean;
 }
 
-const GoogleMapErrorPanel = () => (
-  <div className="flex-1 flex items-center justify-center bg-slate-100 rounded-xl border border-slate-200 min-h-[400px]" style={{ minHeight: 400 }}>
-    <div className="text-center px-6 py-8 max-w-md">
-      <p className="font-semibold text-slate-800 mb-2">Google Maps couldn’t load</p>
-      <p className="text-sm text-slate-600 mb-4">Do these in order (then hard-refresh the page):</p>
-      <ol className="text-sm text-slate-600 text-left list-decimal list-inside space-y-2 mb-4">
-        <li><strong>HTTP referrers</strong> — Google Cloud Console → APIs &amp; Services → Credentials → your API key → Application restrictions: &quot;HTTP referrers&quot;. Add <em>both</em>: <code className="block mt-1 bg-slate-200 px-1 rounded text-xs break-all">https://YOUR-DOMAIN.com/*</code> and <code className="block mt-1 bg-slate-200 px-1 rounded text-xs break-all">https://YOUR-DOMAIN.com/</code> (use your real domain, e.g. fairfaree.vercel.app). Save.</li>
-        <li><strong>Billing</strong> — Enable billing for the project (required even for free tier). You get $200/month free; set a $0 budget alert if you want.</li>
-        <li><strong>APIs</strong> — In &quot;APIs &amp; Services&quot; → Library, enable: Maps JavaScript API, Places API, Geocoding API.</li>
-        <li><strong>Redeploy</strong> — If you added or changed <code className="bg-slate-200 px-1 rounded text-xs">NEXT_PUBLIC_GOOGLE_MAPS_API_KEY</code> in Vercel, trigger a new deploy so the key is baked in.</li>
-      </ol>
-      <p className="text-xs text-slate-500 mb-2">Check the browser console (F12) for the exact error (e.g. RefererNotAllowedMapError or ApiNotActivatedMapError).</p>
-      <p className="text-xs text-slate-500">If you opened the app from your home screen (PWA), open the same URL in the browser (Chrome/Safari) and add that URL as a referrer; or add both <code className="bg-slate-200 px-1 rounded">https://your-domain.com/*</code> and <code className="bg-slate-200 px-1 rounded">https://your-domain.com/</code>.</p>
-    </div>
-  </div>
-);
-
-export default function MapComponent({ startingPoint, destination, startCoords, destCoords, onFareChange, onFareCalculating, onMapClick, onStartingPointResolved, onDestinationResolved, startTracking }: MapComponentProps) {
-  const [mapAuthError, setMapAuthError] = useState(false);
+export default function MapComponent({
+  startingPoint,
+  destination,
+  startCoords,
+  destCoords,
+  onFareChange,
+  onFareCalculating,
+  onMapClick,
+  onStartingPointResolved,
+  onDestinationResolved,
+  startTracking,
+  isUsingCurrentLocation = true,
+}: MapComponentProps) {
+  const [mapError, setMapError] = useState<string | null>(null);
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<any>(null);
-  const directionsRenderer = useRef<any>(null);
-  const mapClickListener = useRef<any>(null);
-  const currentLocationMarker = useRef<any>(null);
-  const trackingWatchId = useRef<number | null>(null);
-  const trackingMarker = useRef<any>(null);
-  const trackingPath = useRef<any>(null);
-  const currentRoutePath = useRef<any>(null);
-  const destLatLngRef = useRef<any>(null);
-  const originalStartCoordsRef = useRef<{ lat: number; lng: number } | null>(null);
-  const isTrackingRef = useRef(false);
+  const leafletRef = useRef<any>(null);
   const originMarker = useRef<any>(null);
   const destinationMarker = useRef<any>(null);
-  const originInfoWindow = useRef<any>(null);
-  const destinationInfoWindow = useRef<any>(null);
-  const lastResolvedStartKeyRef = useRef<string>("");
-  const lastResolvedDestKeyRef = useRef<string>("");
-
-  // Watch for startTracking prop to begin/stop GPS tracking
-  useEffect(() => {
-    if (typeof window === "undefined" || !navigator.geolocation) return;
-    if (!mapInstance.current || !(window as any).google) return;
-
-    if (startTracking) {
-      if (trackingWatchId.current != null) return; // already tracking
-
-      // Store original starting coordinates when tracking starts - don't overwrite if already set
-      if (startCoords && !originalStartCoordsRef.current) {
-        originalStartCoordsRef.current = { ...startCoords };
-      }
-      
-      // Ensure destination coordinates are stored
-      if (destCoords && !destLatLngRef.current) {
-        destLatLngRef.current = destCoords;
-      }
-      
-      isTrackingRef.current = true;
-
-      if (!trackingPath.current) {
-        trackingPath.current = new (window as any).google.maps.Polyline({
-          map: mapInstance.current,
-          path: [],
-          strokeColor: "#4285F4",
-          strokeWeight: 4,
-        });
-      }
-
-      if (!trackingMarker.current) {
-        trackingMarker.current = new (window as any).google.maps.Marker({
-          map: mapInstance.current,
-          title: "Tracking",
-          icon: {
-            path: (window as any).google.maps.SymbolPath.CIRCLE,
-            scale: 6,
-            fillColor: "#FF5722",
-            fillOpacity: 1,
-            strokeWeight: 2,
-            strokeColor: "#ffffff",
-          },
-        });
-      }
-
-      // Ensure we have the destination coordinates stored
-      if (!destLatLngRef.current && destination && destCoords) {
-        destLatLngRef.current = destCoords;
-      }
-
-      // Calculate initial route from original starting point before starting GPS tracking
-      if (originalStartCoordsRef.current && destLatLngRef.current) {
-        const ds = new (window as any).google.maps.DirectionsService();
-        ds.route(
-          {
-            origin: originalStartCoordsRef.current, // Use original starting point from fields
-            destination: destLatLngRef.current,
-            travelMode: (window as any).google.maps.TravelMode.DRIVING,
-          },
-          (result: any, status: string) => {
-            if (status === "OK") {
-              directionsRenderer.current.setDirections(result);
-              try {
-                currentRoutePath.current = result.routes[0].overview_path || null;
-              } catch (e) {
-                currentRoutePath.current = null;
-              }
-            }
-          }
-        );
-      }
-
-      trackingWatchId.current = navigator.geolocation.watchPosition(
-        (pos) => {
-          const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-          if (trackingMarker.current) trackingMarker.current.setPosition(coords);
-          if (trackingPath.current) {
-            const path = trackingPath.current.getPath();
-            path.push(new (window as any).google.maps.LatLng(coords.lat, coords.lng));
-          }
-          if (mapInstance.current) mapInstance.current.panTo(coords);
-
-          // Don't update the route during tracking - keep it from original starting point
-          // The route should remain from the original starting point to destination
-          // We only track the GPS position, but don't change the route origin
-          // The route is calculated once when tracking starts and stays fixed
-        },
-        (err) => {
-          console.warn("watchPosition error", err);
-        },
-        { enableHighAccuracy: true, maximumAge: 1000 }
-      );
-    } else {
-      // stop tracking
-      if (trackingWatchId.current != null) {
-        navigator.geolocation.clearWatch(trackingWatchId.current);
-        trackingWatchId.current = null;
-      }
-      if (trackingMarker.current) {
-        trackingMarker.current.setMap(null);
-        trackingMarker.current = null;
-      }
-      if (trackingPath.current) {
-        trackingPath.current.setMap(null);
-        trackingPath.current = null;
-      }
-      // Reset tracking flag and original start coords
-      isTrackingRef.current = false;
-      originalStartCoordsRef.current = null;
-    }
-
-    return () => {
-      if (trackingWatchId.current != null) {
-        navigator.geolocation.clearWatch(trackingWatchId.current);
-        trackingWatchId.current = null;
-      }
-    };
-  }, [startTracking]);
-
-  useEffect(() => {
-    if (!GOOGLE_MAPS_API_KEY) return;
-    loadGoogleMapsScript(GOOGLE_MAPS_API_KEY, () => setMapAuthError(true));
-
-    function initMap() {
-      if (!((window as any).google && mapRef.current)) return;
-
-      const defaultCenter = { lat: 14.5995, lng: 120.9842 };
-
-      try {
-        mapInstance.current = new (window as any).google.maps.Map(mapRef.current, {
-          center: defaultCenter,
-          zoom: 17,
-        });
-      } catch (e) {
-        setMapAuthError(true);
-        return;
-      }
-
-      directionsRenderer.current = new (window as any).google.maps.DirectionsRenderer();
-      directionsRenderer.current.setMap(mapInstance.current);
-
-      // Try to center map on user's current location
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            const coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-            mapInstance.current.setCenter(coords);
-            mapInstance.current.setZoom(17);
-            // Place a marker for current location
-            if (currentLocationMarker.current) {
-              currentLocationMarker.current.setPosition(coords);
-            } else {
-              currentLocationMarker.current = new (window as any).google.maps.Marker({
-                position: coords,
-                map: mapInstance.current,
-                title: "You are here",
-                icon: {
-                  path: (window as any).google.maps.SymbolPath.CIRCLE,
-                  scale: 10,
-                  fillColor: "#ff0000",
-                  fillOpacity: 1,
-                  strokeWeight: 2,
-                  strokeColor: "#ffffff",
-                },
-              });
-            }
-          },
-          () => {
-            // permission denied or unavailable — leave default center
-            return;
-          },
-          { enableHighAccuracy: true, timeout: 5000 }
-        );
-      }
-
-      // Set up map click listener after map is initialized
-      setupMapClickListener();
-    }
-
-    // Wait for script to load
-    const interval = setInterval(() => {
-      if ((window as any).google && (window as any).google.maps && mapRef.current) {
-        clearInterval(interval);
-        initMap();
-      }
-    }, 200);
-    return () => {
-      clearInterval(interval);
-      if (mapClickListener.current) {
-        (window as any).google.maps.event.removeListener(mapClickListener.current);
-      }
-    };
-  }, []);
-
-  // Helper function to get place name from geocoding
-  const getPlaceNameFromCoordinates = useCallback((lat: number, lng: number, callback: (data: { lat: number; lng: number; address?: string }) => void) => {
-    const geocoder = new (window as any).google.maps.Geocoder();
-    
-    geocoder.geocode({ location: { lat, lng } }, (results: any, status: string) => {
-      if (status === (window as any).google.maps.GeocoderStatus.OK && results && results[0]) {
-        const result = results[0];
-        
-        // First, try to get establishment/premise name from address_components
-        let placeName = null;
-        for (const component of result.address_components || []) {
-          if (component.types.includes('establishment') || 
-              component.types.includes('point_of_interest') ||
-              component.types.includes('premise')) {
-            placeName = component.long_name;
-            break;
-          }
-        }
-        
-        // If we found a place name, use it
-        if (placeName) {
-          callback({ lat, lng, address: placeName });
-          return;
-        }
-        
-        // If we have a place_id, try to get place details for the name
-        if (result.place_id && (window as any).google && (window as any).google.maps && (window as any).google.maps.places) {
-          const placesService = new (window as any).google.maps.places.PlacesService(mapInstance.current);
-          const request = {
-            placeId: result.place_id,
-            fields: ['name', 'formatted_address']
-          };
-          
-          placesService.getDetails(request, (place: any, placeStatus: string) => {
-            if (placeStatus === (window as any).google.maps.places.PlacesServiceStatus.OK && place && place.name) {
-              // Use the place name (e.g., "Agri Solution Beach Resort")
-              callback({ lat, lng, address: place.name });
-            } else {
-              // Fallback: clean up formatted_address to remove Plus Codes
-              const formatted = result.formatted_address || '';
-              const plusCodeMatch = formatted.match(/^([A-Z0-9]+\+[A-Z0-9]+),?\s*/);
-              let address = formatted;
-              
-              if (plusCodeMatch) {
-                // Remove Plus Code and use the rest
-                const withoutPlusCode = formatted.replace(/^[A-Z0-9]+\+[A-Z0-9]+,?\s*/, '').trim();
-                if (withoutPlusCode) {
-                  const parts = withoutPlusCode.split(',');
-                  address = parts[0].trim() || formatted;
-                }
-              }
-              callback({ lat, lng, address });
-            }
-          });
-        } else {
-          // No place_id, clean up the formatted_address
-          const formatted = result.formatted_address || '';
-          const plusCodeMatch = formatted.match(/^([A-Z0-9]+\+[A-Z0-9]+),?\s*/);
-          let address = formatted;
-          
-          if (plusCodeMatch) {
-            const withoutPlusCode = formatted.replace(/^[A-Z0-9]+\+[A-Z0-9]+,?\s*/, '').trim();
-            if (withoutPlusCode) {
-              const parts = withoutPlusCode.split(',');
-              address = parts[0].trim() || formatted;
-            }
-          }
-          callback({ lat, lng, address });
-        }
-      } else {
-        console.warn("Reverse geocoding failed, using coordinates:", status);
-        callback({ lat, lng });
-      }
-    });
-  }, []);
-
-  // Function to set up map click listener
-  const setupMapClickListener = useCallback(() => {
-    if (!mapInstance.current || !(window as any).google) {
-      console.log("Map click listener: map not ready yet");
-      return;
-    }
-
-    // Remove old listener
-    if (mapClickListener.current) {
-      (window as any).google.maps.event.removeListener(mapClickListener.current);
-      mapClickListener.current = null;
-    }
-
-    // Add new listener with place name geocoding
-    console.log("Setting up map click listener");
-    mapClickListener.current = mapInstance.current.addListener("click", (e: any) => {
-      const lat = e.latLng.lat();
-      const lng = e.latLng.lng();
-      console.log("Map clicked at:", lat, lng);
-      
-      // Use the ref to get the latest callback
-      if (onMapClickRef.current) {
-        getPlaceNameFromCoordinates(lat, lng, onMapClickRef.current);
-      } else {
-        console.warn("onMapClick callback is not available");
-      }
-    });
-  }, [getPlaceNameFromCoordinates]);
-
-  // Use a ref to store the latest onMapClick callback
+  const currentLocationMarker = useRef<any>(null);
+  const routeLine = useRef<any>(null);
+  const trackingLine = useRef<any>(null);
+  const trackingMarker = useRef<any>(null);
+  const destinationBoundary = useRef<any>(null);
+  const watchId = useRef<number | null>(null);
   const onMapClickRef = useRef(onMapClick);
-  
-  // Keep the ref updated
+  const originalStartCoordsRef = useRef<Coordinates | null>(null);
+  const lastResolvedStartKeyRef = useRef("");
+  const lastResolvedDestKeyRef = useRef("");
+
   useEffect(() => {
     onMapClickRef.current = onMapClick;
   }, [onMapClick]);
 
-  // Re-setup map click listener when onMapClick callback changes (to ensure it's always available)
   useEffect(() => {
-    // Only re-setup if map is already initialized
-    if (mapInstance.current && (window as any).google && onMapClick) {
-      setupMapClickListener();
-    }
-  }, [onMapClick, setupMapClickListener]);
+    let mounted = true;
 
-  // Helper: treat as "no real place name" so we should reverse-geocode
-  const isRawCoordsOrEmpty = useCallback((s: string) => {
-    if (!s || !s.trim()) return true;
-    return /^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*$/.test(s.trim());
+    loadLeaflet()
+      .then((L) => {
+        if (!mounted || !mapRef.current || mapInstance.current) return;
+
+        leafletRef.current = L;
+        mapInstance.current = L.map(mapRef.current, {
+          center: [DEFAULT_CENTER.lat, DEFAULT_CENTER.lng],
+          zoom: 14,
+        });
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          attribution: "&copy; OpenStreetMap contributors",
+          maxZoom: 19,
+        }).addTo(mapInstance.current);
+
+        mapInstance.current.on("click", async (event: any) => {
+          const coords = { lat: event.latlng.lat, lng: event.latlng.lng };
+          const address = await reverseGeocodeLocation(coords).catch(() => null);
+          onMapClickRef.current?.({ ...coords, address: address || undefined });
+        });
+
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(
+            (position) => {
+              const coords = {
+                lat: position.coords.latitude,
+                lng: position.coords.longitude,
+              };
+              mapInstance.current.setView([coords.lat, coords.lng], 16);
+              currentLocationMarker.current = L.circleMarker([coords.lat, coords.lng], {
+                radius: 9,
+                color: "#ffffff",
+                weight: 2,
+                fillColor: "#ef4444",
+                fillOpacity: 1,
+              })
+                .addTo(mapInstance.current)
+                .bindPopup("You are here");
+            },
+            () => undefined,
+            { enableHighAccuracy: true, timeout: 5000 }
+          );
+        }
+      })
+      .catch((error) => setMapError(error instanceof Error ? error.message : "Map failed to load"));
+
+    return () => {
+      mounted = false;
+      if (watchId.current != null) {
+        navigator.geolocation.clearWatch(watchId.current);
+        watchId.current = null;
+      }
+      if (mapInstance.current) {
+        mapInstance.current.remove();
+        mapInstance.current = null;
+      }
+    };
   }, []);
 
-  // When we have start/from coords but label is missing or raw, resolve place name and notify parent
-  useEffect(() => {
-    if (!(window as any).google || !startCoords?.lat || !startCoords?.lng || !onStartingPointResolved) return;
-    if (!isRawCoordsOrEmpty(startingPoint)) return;
-    const key = `${startCoords.lat},${startCoords.lng}`;
-    if (lastResolvedStartKeyRef.current === key) return;
+  const resolveCoordinates = useCallback(
+    async (label: string, coords?: Coordinates | null) => {
+      if (coords?.lat && coords?.lng) return coords;
+      const parsed = parseCoordinates(label);
+      if (parsed) return parsed;
+      return geocodeLocation(label);
+    },
+    []
+  );
 
-    getPlaceNameFromCoordinates(startCoords.lat, startCoords.lng, (data) => {
-      if (data.address) {
-        lastResolvedStartKeyRef.current = key;
-        onStartingPointResolved(data.address);
+  const upsertCircleMarker = useCallback(
+    (markerRef: MutableRefObject<any>, coords: Coordinates | null | undefined, color: string, popup: string) => {
+      const L = leafletRef.current;
+      const map = mapInstance.current;
+      if (!L || !map) return;
+
+      if (!coords?.lat || !coords?.lng) {
+        markerRef.current?.remove();
+        markerRef.current = null;
+        return;
       }
-    });
-  }, [startCoords, startingPoint, onStartingPointResolved, getPlaceNameFromCoordinates, isRawCoordsOrEmpty]);
+
+      if (!markerRef.current) {
+        markerRef.current = L.circleMarker([coords.lat, coords.lng], {
+          radius: 9,
+          color: "#ffffff",
+          weight: 2,
+          fillColor: color,
+          fillOpacity: 1,
+        }).addTo(map);
+      } else {
+        markerRef.current.setLatLng([coords.lat, coords.lng]);
+      }
+
+      // Remove existing tooltip if any
+      if (markerRef.current.getTooltip()) {
+        markerRef.current.unbindTooltip();
+      }
+
+      // Extract plain text from popup HTML for the tooltip
+      const tempDiv = document.createElement('div');
+      tempDiv.innerHTML = popup;
+      const plainText = tempDiv.textContent || tempDiv.innerText || '';
+
+      // Add permanent tooltip with the place name
+      markerRef.current.bindTooltip(plainText, {
+        permanent: true,
+        direction: 'top',
+        className: 'custom-map-label',
+        offset: [0, -10]
+      });
+
+      // Also keep popup for additional info on click
+      markerRef.current.bindPopup(popup);
+    },
+    []
+  );
 
   useEffect(() => {
-    if (!startCoords) lastResolvedStartKeyRef.current = "";
+    upsertCircleMarker(originMarker, startCoords, "#2563eb", `<strong>From:</strong><br/>${startingPoint || "Starting Point"}`);
+  }, [startCoords, startingPoint, upsertCircleMarker]);
+
+  // Pan map to startCoords when they change
+  useEffect(() => {
+    const map = mapInstance.current;
+    if (!map || !startCoords || !startCoords.lat || !startCoords.lng) return;
+
+    map.flyTo([startCoords.lat, startCoords.lng], 16, {
+      animate: true,
+      duration: 1.5
+    });
   }, [startCoords]);
 
-  // When we have destination coords but label is missing or raw, resolve place name and notify parent
   useEffect(() => {
-    if (!(window as any).google || !destCoords?.lat || !destCoords?.lng || !onDestinationResolved) return;
-    if (!isRawCoordsOrEmpty(destination)) return;
-    const key = `${destCoords.lat},${destCoords.lng}`;
+    upsertCircleMarker(destinationMarker, destCoords, "#dc2626", `<strong>To:</strong><br/>${destination || "Destination"}`);
+
+    const L = leafletRef.current;
+    const map = mapInstance.current;
+    if (!L || !map) return;
+    destinationBoundary.current?.remove();
+    destinationBoundary.current = null;
+    if (destCoords?.lat && destCoords?.lng) {
+      destinationBoundary.current = L.circle([destCoords.lat, destCoords.lng], {
+        radius: 180,
+        color: "#dc2626",
+        weight: 2,
+        fillColor: "#dc2626",
+        fillOpacity: 0.12,
+      }).addTo(map);
+    }
+  }, [destCoords, destination, upsertCircleMarker]);
+
+  useEffect(() => {
+    if (!startCoords || !onStartingPointResolved || !parseCoordinates(startingPoint)) return;
+    const key = formatCoordinates(startCoords);
+    if (lastResolvedStartKeyRef.current === key) return;
+
+    reverseGeocodeLocation(startCoords)
+      .then((address) => {
+        if (address) {
+          lastResolvedStartKeyRef.current = key;
+          onStartingPointResolved(address);
+        }
+      })
+      .catch(() => undefined);
+  }, [startCoords, startingPoint, onStartingPointResolved]);
+
+  useEffect(() => {
+    if (!destCoords || !onDestinationResolved || !parseCoordinates(destination)) return;
+    const key = formatCoordinates(destCoords);
     if (lastResolvedDestKeyRef.current === key) return;
 
-    getPlaceNameFromCoordinates(destCoords.lat, destCoords.lng, (data) => {
-      if (data.address) {
-        lastResolvedDestKeyRef.current = key;
-        onDestinationResolved(data.address);
-      }
-    });
-  }, [destCoords, destination, onDestinationResolved, getPlaceNameFromCoordinates, isRawCoordsOrEmpty]);
-
-  useEffect(() => {
-    if (!destCoords) lastResolvedDestKeyRef.current = "";
-  }, [destCoords]);
-
-  // Update origin marker when startCoords changes
-  useEffect(() => {
-    if (!(window as any).google || !mapInstance.current) return;
-    if (!startCoords || !startCoords.lat || !startCoords.lng) {
-      // Remove marker if coordinates are cleared
-      if (originMarker.current) {
-        originMarker.current.setMap(null);
-        originMarker.current = null;
-      }
-      if (originInfoWindow.current) {
-        originInfoWindow.current.close();
-        originInfoWindow.current = null;
-      }
-      return;
-    }
-
-    const position = new (window as any).google.maps.LatLng(startCoords.lat, startCoords.lng);
-
-    if (originMarker.current) {
-      // Update existing marker position
-      originMarker.current.setPosition(position);
-    } else {
-      // Create new marker
-      originMarker.current = new (window as any).google.maps.Marker({
-        position: position,
-        map: mapInstance.current,
-        title: startingPoint || "Starting Point",
-        icon: {
-          path: (window as any).google.maps.SymbolPath.CIRCLE,
-          scale: 8,
-          fillColor: "#4285F4",
-          fillOpacity: 1,
-          strokeWeight: 2,
-          strokeColor: "#ffffff",
-        },
-        zIndex: 1000,
-      });
-
-      // Create info window for origin marker
-      originInfoWindow.current = new (window as any).google.maps.InfoWindow({
-        content: `<div style="padding: 8px;"><strong>From:</strong><br/>${startingPoint || "Starting Point"}</div>`,
-      });
-
-      // Add click listener to show info window
-      originMarker.current.addListener("click", () => {
-        if (originInfoWindow.current) {
-          originInfoWindow.current.open(mapInstance.current, originMarker.current);
+    reverseGeocodeLocation(destCoords)
+      .then((address) => {
+        if (address) {
+          lastResolvedDestKeyRef.current = key;
+          onDestinationResolved(address);
         }
-      });
-    }
-
-    // Update info window content if address changed
-    if (originInfoWindow.current && startingPoint) {
-      originInfoWindow.current.setContent(
-        `<div style="padding: 8px;"><strong>From:</strong><br/>${startingPoint}</div>`
-      );
-    }
-  }, [startCoords, startingPoint]);
-
-  // Update destination marker when destCoords changes
-  useEffect(() => {
-    if (!(window as any).google || !mapInstance.current) return;
-    if (!destCoords || !destCoords.lat || !destCoords.lng) {
-      // Remove marker if coordinates are cleared
-      if (destinationMarker.current) {
-        destinationMarker.current.setMap(null);
-        destinationMarker.current = null;
-      }
-      if (destinationInfoWindow.current) {
-        destinationInfoWindow.current.close();
-        destinationInfoWindow.current = null;
-      }
-      return;
-    }
-
-    const position = new (window as any).google.maps.LatLng(destCoords.lat, destCoords.lng);
-
-    if (destinationMarker.current) {
-      // Update existing marker position
-      destinationMarker.current.setPosition(position);
-    } else {
-      // Create new marker
-      destinationMarker.current = new (window as any).google.maps.Marker({
-        position: position,
-        map: mapInstance.current,
-        title: destination || "Destination",
-        icon: {
-          path: (window as any).google.maps.SymbolPath.CIRCLE,
-          scale: 8,
-          fillColor: "#EA4335",
-          fillOpacity: 1,
-          strokeWeight: 2,
-          strokeColor: "#ffffff",
-        },
-        zIndex: 1000,
-      });
-
-      // Create info window for destination marker
-      destinationInfoWindow.current = new (window as any).google.maps.InfoWindow({
-        content: `<div style="padding: 8px;"><strong>To:</strong><br/>${destination || "Destination"}</div>`,
-      });
-
-      // Add click listener to show info window
-      destinationMarker.current.addListener("click", () => {
-        if (destinationInfoWindow.current) {
-          destinationInfoWindow.current.open(mapInstance.current, destinationMarker.current);
-        }
-      });
-    }
-
-    // Update info window content if address changed
-    if (destinationInfoWindow.current && destination) {
-      destinationInfoWindow.current.setContent(
-        `<div style="padding: 8px;"><strong>To:</strong><br/>${destination}</div>`
-      );
-    }
-  }, [destCoords, destination]);
-  // Update route when startingPoint or destination changes
-  // But don't update if we're tracking and the change is from GPS updates
-  useEffect(() => {
-    if (!(window as any).google || !mapInstance.current || !directionsRenderer.current) return;
-    if (!startingPoint || !destination) {
-      directionsRenderer.current.set("directions", null);
-      if (onFareChange) onFareChange(null);
-      if (onFareCalculating) onFareCalculating(false);
-      return;
-    }
-    
-    // If tracking is active, use original starting point coordinates instead of current ones
-    const getCoordinates = (input: string, coords?: { lat: number; lng: number } | null): Promise<{ lat: number; lng: number }> => {
-      return new Promise((resolve, reject) => {
-        // If tracking is active and we have original starting coordinates, use those for origin
-        if (isTrackingRef.current && originalStartCoordsRef.current && input === startingPoint) {
-          resolve(originalStartCoordsRef.current);
-          return;
-        }
-        
-        // First, prefer stored coordinates for accuracy
-        if (coords && coords.lat && coords.lng) {
-          resolve(coords);
-          return;
-        }
-        
-        // Try to parse as coordinates
-        const coordMatch = input.trim().match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
-        if (coordMatch) {
-          resolve({ lat: parseFloat(coordMatch[1]), lng: parseFloat(coordMatch[2]) });
-          return;
-        }
-        
-        // Fallback to geocoding the address/name
-        const geocoder = new (window as any).google.maps.Geocoder();
-        geocoder.geocode({ address: input }, (results: any, status: string) => {
-          if (status === (window as any).google.maps.GeocoderStatus.OK && results[0]) {
-            const loc = results[0].geometry.location;
-            resolve({ lat: loc.lat(), lng: loc.lng() });
-          } else {
-            reject(status);
-          }
-        });
-      });
-    };
-
-    const directionsService = new (window as any).google.maps.DirectionsService();
-
-    Promise.all([getCoordinates(startingPoint, startCoords), getCoordinates(destination, destCoords)])
-      .then(([originLatLng, destLatLng]) => {
-        directionsService.route(
-          {
-            origin: originLatLng,
-            destination: destLatLng,
-            travelMode: (window as any).google.maps.TravelMode.DRIVING,
-          },
-          (result: any, status: string) => {
-            if (status === "OK") {
-                  directionsRenderer.current.setDirections(result);
-                  // store destination latlng so we can reroute later
-                  try {
-                    destLatLngRef.current = destLatLng;
-                  } catch (e) {
-                    destLatLngRef.current = null;
-                  }
-                  // store overview path for deviation detection
-                  try {
-                    currentRoutePath.current = result.routes[0].overview_path || null;
-                  } catch (e) {
-                    currentRoutePath.current = null;
-                  }
-                  // Calculate fare: first try tariff lookup, then fallback to default calculation
-                  const route = result.routes[0];
-                  const leg = route.legs[0];
-                  const distanceKm = leg.distance.value / 1000;
-                  
-                  // Notify that fare calculation is starting
-                  if (onFareCalculating) onFareCalculating(true);
-                  
-                  // Try to get fare from tariff based on location and coordinates
-                  // Uses both text matching and geographic coordinate matching (100m radius)
-                  // Automatically fetches current gas price from Firestore/localStorage
-                  lookupTariffFare(
-                    startingPoint,
-                    destination,
-                    startCoords || null,
-                    destCoords || null
-                  ).then((tariffFare) => {
-                    let fare: number;
-                    if (tariffFare !== null) {
-                      // Use tariff fare if found
-                      fare = tariffFare;
-                    } else {
-                      // Fallback to default calculation using NEXT_PUBLIC_BASEFARE and NEXT_PUBLIC_PERKM
-                      fare = getDefaultFare(distanceKm);
-                    }
-                    
-                    if (onFareChange) onFareChange(Math.round(fare));
-                    if (onFareCalculating) onFareCalculating(false);
-                  }).catch((error) => {
-                    console.warn("Error looking up tariff fare:", error);
-                    // Fallback to default calculation on error
-                    const fare = getDefaultFare(distanceKm);
-                    if (onFareChange) onFareChange(Math.round(fare));
-                    if (onFareCalculating) onFareCalculating(false);
-                  });
-            } else {
-              directionsRenderer.current.set("directions", null);
-              // Provide clearer logging for common statuses
-              console.warn("DirectionsService failed: ", status);
-              if (onFareChange) onFareChange(null);
-              if (onFareCalculating) onFareCalculating(false);
-              if (status === "ZERO_RESULTS" || status === "NOT_FOUND") {
-                // Informative console message; UI can be improved to show toasts
-                console.info("Directions request returned no results or locations not found.");
-              }
-            }
-          }
-        );
       })
-      .catch((errStatus) => {
-        console.warn("Geocoding failed for origin/destination:", errStatus);
-        directionsRenderer.current.set("directions", null);
-        if (onFareChange) onFareChange(null);
-        if (onFareCalculating) onFareCalculating(false);
-      });
-  }, [startingPoint, destination, startCoords, destCoords, onFareChange, onFareCalculating]);
+      .catch(() => undefined);
+  }, [destCoords, destination, onDestinationResolved]);
 
-  if (!GOOGLE_MAPS_API_KEY) {
+  useEffect(() => {
+    const L = leafletRef.current;
+    const map = mapInstance.current;
+    if (!L || !map) return;
+
+    if (!startingPoint || !destination) {
+      routeLine.current?.remove();
+      routeLine.current = null;
+      onFareChange?.(null);
+      onFareCalculating?.(false);
+      return;
+    }
+
+    let cancelled = false;
+    onFareCalculating?.(true);
+
+    // Prefer exact pin coords over geocoding — this ensures the route anchors to the markers
+    const originCoordsPromise = startCoords
+      ? Promise.resolve(startCoords)
+      : resolveCoordinates(startingPoint, null);
+
+    const targetCoordsPromise = destCoords
+      ? Promise.resolve(destCoords)
+      : resolveCoordinates(destination, null);
+
+    Promise.all([originCoordsPromise, targetCoordsPromise])
+      .then(async ([origin, target]) => {
+        if (cancelled || !origin || !target) throw new Error("Route coordinates unavailable");
+
+        // Try OSRM with one retry on failure
+        let route = await getDrivingRoute(origin, target).catch(() => null);
+        if (!route) {
+          await new Promise(r => setTimeout(r, 1000));
+          route = await getDrivingRoute(origin, target).catch(() => null);
+        }
+
+        let path: Coordinates[];
+        if (route?.path?.length) {
+          // Snap the route endpoints exactly to the FROM/TO pin positions
+          path = [origin, ...route.path.slice(1, -1), target];
+        } else {
+          // Fallback: straight dashed line between pins
+          path = [origin, target];
+        }
+
+        const distanceKm = route?.distanceKm || haversineDistanceKm(origin, target);
+
+        routeLine.current?.remove();
+        routeLine.current = L.polyline(
+          path.map((point) => [point.lat, point.lng]),
+          route?.path?.length
+            ? { color: "#2563eb", weight: 5, opacity: 0.85 }
+            : { color: "#2563eb", weight: 4, opacity: 0.7, dashArray: "10, 8" }
+        ).addTo(map);
+
+        const bounds = L.latLngBounds(path.map((point) => [point.lat, point.lng]));
+        map.fitBounds(bounds, { padding: [60, 60], maxZoom: 16 });
+
+        const tariffFare = await lookupTariffFare(
+          startingPoint,
+          destination,
+          startCoords || origin,
+          destCoords || target
+        ).catch(() => null);
+
+        onFareChange?.(Math.round(tariffFare ?? getDefaultFare(distanceKm)));
+        onFareCalculating?.(false);
+      })
+      .catch((error) => {
+        console.warn("Free map route failed:", error);
+        routeLine.current?.remove();
+        routeLine.current = null;
+        onFareChange?.(null);
+        onFareCalculating?.(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [startingPoint, destination, startCoords, destCoords, resolveCoordinates, onFareChange, onFareCalculating]);
+
+  useEffect(() => {
+    const L = leafletRef.current;
+    const map = mapInstance.current;
+    if (!L || !map || typeof window === "undefined" || !navigator.geolocation) return;
+
+    if (!startTracking) {
+      if (watchId.current != null) {
+        navigator.geolocation.clearWatch(watchId.current);
+        watchId.current = null;
+      }
+      trackingMarker.current?.remove();
+      trackingLine.current?.remove();
+      trackingMarker.current = null;
+      trackingLine.current = null;
+      originalStartCoordsRef.current = null;
+      return;
+    }
+
+    if (watchId.current != null) return;
+    originalStartCoordsRef.current = startCoords || null;
+    const trackingPath: [number, number][] = [];
+
+    // Step 1: Immediately fly the camera to the FROM location at a close zoom
+    const fromCoords = startCoords || DEFAULT_CENTER;
+    map.flyTo([fromCoords.lat, fromCoords.lng], 17, { animate: true, duration: 1.2 });
+
+    // Create tracking line (user's path)
+    trackingLine.current = L.polyline(trackingPath, { color: "#f97316", weight: 5, opacity: 0.9 }).addTo(map);
+    
+    // Add tracking marker
+    trackingMarker.current = L.circleMarker([fromCoords.lat, fromCoords.lng], {
+      radius: 9,
+      color: "#ffffff",
+      weight: 2.5,
+      fillColor: "#f97316",
+      fillOpacity: 1,
+    }).addTo(map).bindTooltip("You", {
+      permanent: true,
+      direction: "top",
+      className: "bg-orange-500 text-white text-xs font-bold border-none px-1 rounded",
+      offset: [0, -10],
+    });
+
+    // Step 2: If destination is set, draw a dashed line to destination
+    if (destCoords) {
+      const destPath = [[fromCoords.lat, fromCoords.lng], [destCoords.lat, destCoords.lng]] as [number, number][];
+      trackingLine.current = L.polyline(destPath, { 
+        color: "#2563eb", 
+        weight: 4, 
+        opacity: 0.5, 
+        dashArray: "10, 10" 
+      }).addTo(map);
+    }
+
+    // Step 3: Only use GPS tracking if using current location
+    // Otherwise, do not start tracking for custom FROM locations
+    if (isUsingCurrentLocation) {
+      watchId.current = navigator.geolocation.watchPosition(
+        (position) => {
+          const coords: [number, number] = [position.coords.latitude, position.coords.longitude];
+          trackingPath.push(coords);
+          
+          // Update tracking line (user's actual path)
+          if (trackingLine.current) {
+            trackingLine.current.setLatLngs(trackingPath);
+          }
+          
+          trackingMarker.current.setLatLng(coords);
+          
+          // Smoothly pan to keep the tracking marker centered
+          map.panTo(coords, { animate: true, duration: 0.5 });
+        },
+        (error) => console.warn("watchPosition error", error),
+        { enableHighAccuracy: true, maximumAge: 1000 }
+      );
+    }
+  }, [startTracking, startCoords, destCoords, isUsingCurrentLocation]);
+
+  if (mapError) {
     return (
-      <div className="flex-1 relative overflow-hidden w-full h-full flex items-center justify-center bg-slate-100 rounded-xl border border-slate-200" style={{ minHeight: 400 }}>
+      <div className="flex-1 flex items-center justify-center bg-slate-100 rounded-xl border border-slate-200 min-h-[400px]">
         <div className="text-center px-6 py-8 max-w-md">
-          <p className="font-semibold text-slate-800 mb-1">Map not available</p>
-          <p className="text-sm text-slate-600">
-            Add <code className="bg-slate-200 px-1 rounded text-xs">NEXT_PUBLIC_GOOGLE_MAPS_API_KEY</code> in Vercel → Settings → Environment Variables, then redeploy.
-          </p>
+          <p className="font-semibold text-slate-800 mb-2">Map failed to load</p>
+          <p className="text-sm text-slate-600">{mapError}</p>
         </div>
       </div>
     );
-  }
-
-  if (mapAuthError) {
-    return <GoogleMapErrorPanel />;
   }
 
   return (

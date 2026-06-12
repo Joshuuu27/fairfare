@@ -161,44 +161,23 @@ export default function ReportPage() {
     try {
       setLoading(true);
       const data = await getCommuterReportHistoryViaAPI(user!.uid);
-      
-      // Fetch plate numbers and driver names for each report
-      const reportsWithDetails = await Promise.all(
-        data.map(async (report) => {
-          let fetchedPlateNumber = "";
-          let fetchedDriverName = report.driverName || "";
-          if (report.driverId) {
-            try {
-              const [vehiclesRes, profileRes] = await Promise.all([
-                getDriverVehicles(report.driverId),
-                fetch(`/api/drivers/${report.driverId}/full-profile`),
-              ]);
-              if (vehiclesRes.length > 0) {
-                fetchedPlateNumber = vehiclesRes[0].plateNumber;
-              } else {
-                fetchedPlateNumber = report.plateNumber || report.vehicleNumber || "No vehicle";
-              }
-              if (profileRes.ok) {
-                const profile = await profileRes.json();
-                fetchedDriverName = profile.displayName || profile.name || report.driverName || "";
-              }
-            } catch (error) {
-              console.error(`Error fetching details for driver ${report.driverId}:`, error);
-              fetchedPlateNumber = report.plateNumber || report.vehicleNumber || "";
-            }
-          }
-          return {
-            ...report,
-            fetchedPlateNumber,
-            fetchedDriverName: fetchedDriverName || undefined,
-          };
-        })
-      );
-      
+
+      // Use data directly without additional API calls for better performance
+      const reportsWithDetails = data.map((report) => ({
+        ...report,
+        fetchedPlateNumber: report.plateNumber || report.vehicleNumber || "N/A",
+        fetchedDriverName: report.driverName || "N/A",
+      }));
+
       setReports(reportsWithDetails);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error fetching reports:", error);
-      toast.error("Failed to load report history");
+      const errorMessage = error?.message || "Failed to load report history";
+      if (errorMessage.includes("Firestore not initialized") || errorMessage.includes("Firebase not configured")) {
+        toast.error("Firebase is not configured. Please contact the administrator.");
+      } else {
+        toast.error(errorMessage);
+      }
     } finally {
       setLoading(false);
     }

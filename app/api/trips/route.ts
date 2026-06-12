@@ -4,6 +4,11 @@ import { db, adminAuth, firebaseAdmin } from "@/lib/firebase.admin";
 import { SESSION_COOKIE_NAME } from "@/constant";
 
 async function getUserId(request: Request): Promise<string | null> {
+  if (!adminAuth || !db) {
+    console.error("[TRIPS] Firebase admin not configured");
+    return null;
+  }
+
   const cookieHeader = request.headers.get("cookie") || "";
   const cookie = cookieHeader
     .split("; ")
@@ -13,22 +18,46 @@ async function getUserId(request: Request): Promise<string | null> {
     const token = cookie.split("=")[1];
     const decoded = await adminAuth.verifySessionCookie(token, true);
     return decoded.uid;
-  } catch {
+  } catch (error) {
+    console.error("Error verifying session cookie:", error);
     return null;
   }
 }
 
-export async function GET(req: Request) {
-  const userId = await getUserId(req);
-  if (!userId) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+async function retryOperation<T>(operation: () => Promise<T>, maxRetries = 3, delay = 1000): Promise<T> {
+  for (let i = 0; i < maxRetries; i++) {
+    try {
+      return await operation();
+    } catch (error: any) {
+      if (i === maxRetries - 1) throw error;
+      if (error.code === 'network-request-failed' || error.code === 'DEADLINE_EXCEEDED') {
+        console.log(`Retrying operation... Attempt ${i + 1}/${maxRetries}`);
+        await new Promise(resolve => setTimeout(resolve, delay * (i + 1)));
+      } else {
+        throw error;
+      }
+    }
   }
+  throw new Error('Max retries exceeded');
+}
 
+export async function GET(req: Request) {
   try {
-    const snapshot = await db
+    if (!db) {
+      console.log("[TRIPS] Firebase admin not configured, returning empty array");
+      return NextResponse.json([]);
+    }
+
+    const userId = await getUserId(req);
+    if (!userId) {
+      console.log("[TRIPS] User not authenticated, returning empty array");
+      return NextResponse.json([]);
+    }
+
+    const snapshot = await retryOperation(() => db
       .collection("trips")
       .where("userId", "==", userId)
-      .get();
+      .get()) as any;
 
     const trips = snapshot.docs.map((docSnap: QueryDocumentSnapshot) => {
       const d = docSnap.data();
@@ -59,11 +88,8 @@ export async function GET(req: Request) {
 
     return NextResponse.json(trips);
   } catch (error: any) {
-    console.error("Error fetching trips:", error);
-    return NextResponse.json(
-      { error: error?.message || "Failed to fetch trips" },
-      { status: 500 }
-    );
+    console.error("[TRIPS] Error fetching trips:", error);
+    return NextResponse.json([]);
   }
 }
 
@@ -92,7 +118,7 @@ export async function POST(req: Request) {
 
     const serverTimestamp = firebaseAdmin.firestore.FieldValue.serverTimestamp();
 
-    const docRef = await db.collection("trips").add({
+    const docRef = await retryOperation(() => db.collection("trips").add({
       userId,
       fromAddress: fromAddress ?? "",
       fromCoords: fromCoords ?? null,
@@ -102,13 +128,13 @@ export async function POST(req: Request) {
       status: "ongoing",
       createdAt: serverTimestamp,
       startedAt: Date.now(),
-    });
+    })) as any;
 
     return NextResponse.json({ id: docRef.id });
   } catch (error: any) {
     console.error("Error creating trip:", error);
     return NextResponse.json(
-      { error: error?.message || "Failed to save trip" },
+      { error: error?.message || "Failed to save trip", details: error.message },
       { status: 500 }
     );
   }

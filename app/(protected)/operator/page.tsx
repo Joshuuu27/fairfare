@@ -6,7 +6,8 @@ import { DashboardIntro } from "@/components/common/dashboard-intro";
 import { PieChart } from "@/components/charts/PieChart";
 import { LineChart } from "@/components/charts/LineChart";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Briefcase, Users, BarChart3 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Briefcase, Users, BarChart3, QrCode } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getDriverCommendations } from "@/lib/services/CommendationService";
 import { getDriverReports } from "@/lib/services/ReportService";
@@ -202,6 +203,29 @@ const OperatorPage = () => {
               </Card>
             </div>
           )}
+
+          {/* QR Code Section */}
+          <Card className="border border-slate-100 bg-white rounded-2xl shadow-[0_4px_24px_rgba(0,0,0,0.06)]">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <QrCode className="w-5 h-5 text-blue-600" />
+                QR Code Generator
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm text-gray-600">
+                Generate a QR code containing your operator information and vehicle details.
+              </p>
+              <Button 
+                onClick={() => window.location.href = `/franchising/operators/${user?.uid}/qr`}
+                className="w-full"
+                variant="outline"
+              >
+                <QrCode className="w-4 h-4 mr-2" />
+                Generate QR Code
+              </Button>
+            </CardContent>
+          </Card>
         </div>
       </main>
     </>

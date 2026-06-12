@@ -17,7 +17,7 @@ async function verifyFranchising(request: Request): Promise<{ uid: string } | nu
     const userDoc = await db.collection("users").doc(decoded.uid).get();
     const userData = userDoc.data();
     const role = userData?.role || "user";
-    if (role !== "franchising") return null;
+    if (role !== "franchising" && role !== "admin") return null;
     return { uid: decoded.uid };
   } catch {
     return null;

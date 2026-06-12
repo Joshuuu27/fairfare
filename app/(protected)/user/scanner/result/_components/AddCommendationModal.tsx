@@ -162,6 +162,10 @@ export default function AddCommendationModal({
         rating: 5,
       });
       onClose();
+      // Navigate to commendation history to show the new submission
+      setTimeout(() => {
+        window.location.href = "/user/commend";
+      }, 500);
     } catch (error) {
       console.error("Error submitting commendation:", error);
       toast.error("Failed to submit commendation. Please try again.");

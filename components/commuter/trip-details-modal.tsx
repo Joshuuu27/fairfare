@@ -7,7 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { MapPin, Calendar, Clock, Navigation2, PhilippinePeso, CheckCircle2, Loader2, CalendarClock } from 'lucide-react';
+import { MapPin, Calendar, Clock, Navigation2, PhilippinePeso, CheckCircle2, CalendarClock, Loader2 } from 'lucide-react';
 
 interface Trip {
   id: string;
@@ -19,6 +19,8 @@ interface Trip {
   status: 'completed' | 'ongoing' | 'upcoming';
   fare?: number | null;
   startedAt?: number;
+  fromCoords?: { lat: number; lng: number } | null;
+  toCoords?: { lat: number; lng: number } | null;
 }
 
 interface TripDetailsModalProps {
@@ -161,6 +163,7 @@ export default function TripDetailsModal({
             </div>
           </div>
 
+          
           {/* Trip Information Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* Date & Time */}

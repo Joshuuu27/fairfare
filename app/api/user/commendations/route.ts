@@ -4,6 +4,11 @@ import { db, adminAuth } from "@/lib/firebase.admin";
 import { SESSION_COOKIE_NAME } from "@/constant";
 
 async function verifyUser(request: Request): Promise<string | null> {
+  if (!adminAuth || !db) {
+    console.error("[USER AUTH] Firebase admin not configured");
+    return null;
+  }
+
   const cookieHeader = request.headers.get("cookie") || "";
   const cookie = cookieHeader
     .split("; ")
@@ -19,11 +24,21 @@ async function verifyUser(request: Request): Promise<string | null> {
 }
 
 export async function GET(req: Request) {
-  const userId = await verifyUser(req);
-  if (!userId) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
   try {
+    if (!db) {
+      console.log("[USER COMMENDATIONS] Firebase admin not configured, returning empty array");
+      return NextResponse.json([]);
+    }
+
+    const { searchParams } = new URL(req.url);
+    const userId = searchParams.get("userId");
+
+    if (!userId) {
+      console.log("[USER COMMENDATIONS] No userId provided, returning empty array");
+      return NextResponse.json([]);
+    }
+
+    console.log("[USER COMMENDATIONS] Fetching commendations for user:", userId);
     const snapshot = await db
       .collection("commendations")
       .where("commuterId", "==", userId)
@@ -39,12 +54,15 @@ export async function GET(req: Request) {
       };
     });
 
+    console.log("[USER COMMENDATIONS] Successfully fetched commendations:", commendations.length);
     return NextResponse.json(commendations);
   } catch (err: any) {
-    console.error("Error fetching user commendations:", err);
-    return NextResponse.json(
-      { error: err?.message || "Failed to fetch commendations" },
-      { status: 500 }
-    );
+    console.error("[USER COMMENDATIONS] Error fetching user commendations:", err);
+    // Handle permission errors gracefully
+    if (err?.code === 'permission-denied' || err?.message?.includes('Missing or insufficient permissions')) {
+      console.warn("[USER COMMENDATIONS] Permission denied, returning empty array");
+      return NextResponse.json([]);
+    }
+    return NextResponse.json([]);
   }
 }

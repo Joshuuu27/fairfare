@@ -35,7 +35,7 @@ export default function LoginPage() {
 
         <header className="relative z-10 p-8 xl:p-10">
           <Link href="/" className="inline-flex items-center gap-3 group">
-            <div className="flex items-center justify-center w-11 h-11 rounded-xl bg-white/10 backdrop-blur-sm border border-white/10 group-hover:bg-white/15 transition-colors animate-logo-float">
+            <div className="flex items-center justify-center w-11 h-11 rounded-xl bg-[#1e3a8a] group-hover:bg-[#1e3a8a]/90 transition-colors animate-logo-float">
               <Car className="w-6 h-6 text-white" />
             </div>
             <span className="text-xl font-bold tracking-tight">FairFare</span>
@@ -76,7 +76,7 @@ export default function LoginPage() {
       <main className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-10 lg:py-8 bg-[#F8F8FA] min-h-screen">
         {/* Mobile logo */}
         <Link href="/" className="lg:hidden inline-flex items-center gap-2 mb-8 animate-logo-float">
-          <div className="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-[#1e3a8a] flex items-center justify-center">
             <Car className="w-5 h-5 text-white" />
           </div>
           <span className="text-lg font-bold text-slate-900">FairFare</span>
@@ -101,9 +101,9 @@ export default function LoginPage() {
 
           <p className="mt-6 text-center text-xs text-slate-500">
             By signing in, you agree to our{" "}
-            <Link href="/terms" className="text-[#6B46C1] hover:text-[#5A3AA3] underline">Terms</Link>
+            <Link href="/terms" target="_blank" rel="noopener noreferrer" className="text-[#6B46C1] hover:text-[#5A3AA3] underline">Terms of Service</Link>
             {" "}and{" "}
-            <Link href="/privacy" className="text-[#6B46C1] hover:text-[#5A3AA3] underline">Privacy Policy</Link>.
+            <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="text-[#6B46C1] hover:text-[#5A3AA3] underline">Privacy Policy</Link>.
           </p>
         </div>
       </main>

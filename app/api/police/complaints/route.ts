@@ -13,6 +13,13 @@ interface EnrichedReport extends Report {
 }
 
 export async function GET(request: Request) {
+  if (!db) {
+    return NextResponse.json(
+      { error: "Firebase admin not configured. Please set FIREBASE_PRIVATE_KEY, FIREBASE_PROJECT_ID, and FIREBASE_CLIENT_EMAIL environment variables." },
+      { status: 503 }
+    );
+  }
+
   try {
     // Fetch all reports from Firestore
     const reportsSnapshot = await db.collection("reports").orderBy("createdAt", "desc").get();

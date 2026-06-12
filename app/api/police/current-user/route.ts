@@ -4,6 +4,13 @@ import { SESSION_COOKIE_NAME } from "@/constant";
 import { getDisplayName } from "@/lib/utils/name";
 
 export async function GET(req: Request) {
+  if (!firebaseAdmin || !db) {
+    return NextResponse.json(
+      { error: "Firebase admin not configured. Please set FIREBASE_PRIVATE_KEY, FIREBASE_PROJECT_ID, and FIREBASE_CLIENT_EMAIL environment variables." },
+      { status: 503 }
+    );
+  }
+
   try {
     // Verify the requester is authenticated
     const cookieHeader = req.headers.get("cookie") || "";
@@ -17,7 +24,7 @@ export async function GET(req: Request) {
 
     const token = cookie.split("=")[1];
     const decoded = await firebaseAdmin.auth().verifySessionCookie(token, true);
-    
+
     // Get user data from Firestore
     const userDoc = await db.collection("users").doc(decoded.uid).get();
     

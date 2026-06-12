@@ -1,12 +1,18 @@
 "use client"
 
 import { useState, useCallback, useRef, useEffect } from "react"
+import { useRouter } from "next/navigation"
+import { ArrowLeft } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import MapComponent from "@/components/commuter/map-component"
 import NavigationPanel from "@/components/commuter/navigation-panel"
 import { saveTrip, completeTrip } from "@/lib/firebase-trips"
 import { useAuthContext } from "@/app/context/AuthContext"
+import { reverseGeocodeLocation, geocodeLocation } from "@/lib/free-map-utils"
+import { findNearestFromLocation } from "@/lib/tariff-utils"
 
 export default function Home() {
+  const router = useRouter()
   const { user } = useAuthContext()
   const [destination, setDestination] = useState("")
   const [startingPoint, setStartingPoint] = useState("")
@@ -15,6 +21,7 @@ export default function Home() {
   const [fare, setFare] = useState<number | null>(null)
   const [isCalculatingFare, setIsCalculatingFare] = useState(false)
   const [isTracking, setIsTracking] = useState(false)
+  const [isUsingCurrentLocation, setIsUsingCurrentLocation] = useState(false)
   const [mapClickMode, setMapClickMode] = useState<"from" | "to">("from")
   const tripSavedRef = useRef(false)
   const currentTripIdRef = useRef<string | null>(null)
@@ -37,205 +44,17 @@ export default function Home() {
       }
 
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
+        async (pos) => {
           const lat = pos.coords.latitude
           const lng = pos.coords.longitude
 
-          // If Google Maps is not loaded, just fall back to raw coordinates
-          if (
-            typeof window === "undefined" ||
-            !(window as any).google ||
-            !(window as any).google.maps
-          ) {
-            resolve({ lat, lng, label: `${lat},${lng}` })
-            return
-          }
-
-          const geocoder = new (window as any).google.maps.Geocoder()
-          geocoder.geocode(
-            { location: { lat, lng } },
-            (results: any, status: string) => {
-              if (
-                status ===
-                  (window as any).google.maps.GeocoderStatus.OK &&
-                results &&
-                results[0]
-              ) {
-                const result = results[0]
-
-                // Helper function to clean Plus Code from address
-                const cleanPlusCode = (address: string): string => {
-                  // Remove Plus Code pattern (e.g., "V2R5+375" or "V2R5+375,")
-                  const plusCodeMatch = address.match(/^([A-Z0-9]{2,}\+[A-Z0-9]{2,}),?\s*/i)
-                  if (plusCodeMatch) {
-                    const cleaned = address
-                      .replace(/^[A-Z0-9]{2,}\+[A-Z0-9]{2,},?\s*/i, "")
-                      .trim()
-                    return cleaned || address
-                  }
-                  return address
-                }
-
-                // Helper function to extract meaningful address parts
-                const extractAddress = (components: any[]): string | null => {
-                  // Priority order: street_number + route, then route, then neighborhood, then locality
-                  let streetNumber = ""
-                  let route = ""
-                  let neighborhood = ""
-                  let locality = ""
-
-                  for (const component of components || []) {
-                    if (component.types.includes("street_number")) {
-                      streetNumber = component.long_name
-                    } else if (component.types.includes("route")) {
-                      route = component.long_name
-                    } else if (component.types.includes("neighborhood") || component.types.includes("sublocality")) {
-                      neighborhood = component.long_name
-                    } else if (component.types.includes("locality")) {
-                      locality = component.long_name
-                    }
-                  }
-
-                  // Build address from parts
-                  if (streetNumber && route) {
-                    return `${streetNumber} ${route}`
-                  } else if (route) {
-                    return route
-                  } else if (neighborhood) {
-                    return neighborhood
-                  } else if (locality) {
-                    return locality
-                  }
-
-                  return null
-                }
-
-                // Prefer establishment / POI / premise name
-                let placeName: string | null = null
-                for (const component of result.address_components || []) {
-                  if (
-                    component.types.includes("establishment") ||
-                    component.types.includes("point_of_interest") ||
-                    component.types.includes("premise")
-                  ) {
-                    placeName = component.long_name
-                    break
-                  }
-                }
-
-                if (placeName) {
-                  resolve({ lat, lng, label: placeName })
-                  return
-                }
-
-                // Try to extract meaningful address from components
-                const extractedAddress = extractAddress(result.address_components || [])
-                if (extractedAddress) {
-                  resolve({ lat, lng, label: extractedAddress })
-                  return
-                }
-
-                // If there is a place_id, try PlacesService for a nicer name
-                if (
-                  result.place_id &&
-                  (window as any).google.maps.places
-                ) {
-                  const mapDiv = document.createElement("div")
-                  const placesService = new (window as any).google.maps
-                    .places.PlacesService(mapDiv)
-                  const request = {
-                    placeId: result.place_id,
-                    fields: ["name", "formatted_address", "address_components"],
-                  }
-
-                  placesService.getDetails(
-                    request,
-                    (place: any, placeStatus: string) => {
-                      if (
-                        placeStatus ===
-                          (window as any).google.maps.places
-                            .PlacesServiceStatus.OK &&
-                        place
-                      ) {
-                        // Prefer place name
-                        if (place.name && !place.name.match(/^[A-Z0-9]{2,}\+[A-Z0-9]{2,}/i)) {
-                          resolve({ lat, lng, label: place.name })
-                          return
-                        }
-
-                        // Try to extract from address components
-                        const extracted = extractAddress(place.address_components || [])
-                        if (extracted) {
-                          resolve({ lat, lng, label: extracted })
-                          return
-                        }
-
-                        // Clean formatted address
-                        const formatted = place.formatted_address || result.formatted_address || ""
-                        const cleaned = cleanPlusCode(formatted)
-                        
-                        if (cleaned && !cleaned.match(/^[A-Z0-9]{2,}\+[A-Z0-9]{2,}/i)) {
-                          // Take first meaningful part (before first comma)
-                          const parts = cleaned.split(",")
-                          const firstPart = parts[0]?.trim()
-                          if (firstPart && firstPart.length > 3) {
-                            resolve({ lat, lng, label: firstPart })
-                            return
-                          }
-                        }
-                      }
-
-                      // Fallback: clean the original formatted address
-                      const formatted = result.formatted_address || ""
-                      const cleaned = cleanPlusCode(formatted)
-                      
-                      if (cleaned && !cleaned.match(/^[A-Z0-9]{2,}\+[A-Z0-9]{2,}/i)) {
-                        const parts = cleaned.split(",")
-                        const firstPart = parts[0]?.trim()
-                        if (firstPart && firstPart.length > 3) {
-                          resolve({ lat, lng, label: firstPart })
-                          return
-                        }
-                      }
-
-                      // Last resort: use coordinates if we can't get a good name
-                      resolve({ lat, lng, label: `${lat.toFixed(6)},${lng.toFixed(6)}` })
-                    }
-                  )
-                } else {
-                  // No place_id – clean up formatted_address / plus code
-                  const formatted = result.formatted_address || ""
-                  const cleaned = cleanPlusCode(formatted)
-                  
-                  if (cleaned && !cleaned.match(/^[A-Z0-9]{2,}\+[A-Z0-9]{2,}/i)) {
-                    const parts = cleaned.split(",")
-                    const firstPart = parts[0]?.trim()
-                    if (firstPart && firstPart.length > 3) {
-                      resolve({ lat, lng, label: firstPart })
-                      return
-                    }
-                  }
-
-                  // Try to extract from address components
-                  const extracted = extractAddress(result.address_components || [])
-                  if (extracted) {
-                    resolve({ lat, lng, label: extracted })
-                    return
-                  }
-
-                  // Last resort: use coordinates
-                  resolve({ lat, lng, label: `${lat.toFixed(6)},${lng.toFixed(6)}` })
-                }
-              } else {
-                // Reverse geocoding failed – fall back to coordinates
-                resolve({ lat, lng, label: `${lat.toFixed(6)},${lng.toFixed(6)}` })
-              }
-            }
-          )
+          // Use exact GPS coordinates as the label
+          resolve({ lat, lng, label: `${lat.toFixed(6)},${lng.toFixed(6)}` })
         },
         (err) => {
           reject(err)
-        }
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
       )
     })
   }, [])
@@ -247,12 +66,13 @@ export default function Home() {
 
   // Automatically get user's current location on page load
   useEffect(() => {
-    // Only get location if starting point is not already set
+    // Only get location if starting point is not already set and not tracking
     if (!startingPoint && !isTracking) {
       getCurrentLocationWithLabel()
         .then(({ lat, lng, label }) => {
           setStartCoords({ lat, lng })
           setStartingPoint(label)
+          setIsUsingCurrentLocation(true)
         })
         .catch((error) => {
           console.warn("Could not get user location on page load:", error)
@@ -263,15 +83,37 @@ export default function Home() {
   }, []) // Only run once on mount
   
   // Wrapper for setStartingPoint that prevents changes during tracking
-  const setStartingPointSafe = useCallback((value: string) => {
+  const setStartingPointSafe = useCallback(async (value: string) => {
     if (isTracking && originalStartingPointRef.current) {
-      // If tracking is active, prevent changes and restore the original value
       console.log("Prevented starting point change during tracking");
       setStartingPoint(originalStartingPointRef.current);
       return;
     }
+    // When user manually picks a new FROM from the dropdown, clear current-location mode
+    setIsUsingCurrentLocation(false)
     setStartingPoint(value);
-  }, [isTracking]);
+    
+    // Find the nearest tariff FROM location for fare calculation
+    if (startCoords) {
+      try {
+        const nearest = await findNearestFromLocation(startCoords)
+        if (nearest && nearest.distance <= 5000) {
+          // Use the nearest tariff node name for fare calculation
+          setStartingPoint(nearest.location)
+        }
+      } catch (error) {
+        console.warn("Could not find nearest tariff location:", error)
+      }
+    }
+  }, [isTracking, startCoords, findNearestFromLocation]);
+
+  const setDestinationSafe = useCallback((value: string) => {
+    if (value !== destination) {
+      setDestCoords(null)
+    }
+    setDestination(value)
+    setMapClickMode("to")
+  }, [destination])
 
   // Callback to receive fare from MapComponent
   const handleFareChange = useCallback((fareValue: number | null) => {
@@ -285,14 +127,15 @@ export default function Home() {
 
   // Set starting point to user's current location
   const handleRequestCurrentLocation = useCallback(() => {
-    // Don't allow changing starting point if tracking is active
     if (isTracking) {
       alert("Cannot change starting point while tracking is active.");
       return;
     }
     getCurrentLocationWithLabel()
       .then(({ lat, lng, label }) => {
+        // Use actual GPS position
         setStartCoords({ lat, lng })
+        setIsUsingCurrentLocation(true)
         setStartingPoint(label)
       })
       .catch(() => {
@@ -313,6 +156,7 @@ export default function Home() {
         return;
       }
       console.log("Setting starting point:", coordsOrAddress);
+      setIsUsingCurrentLocation(false)
       setStartingPoint(coordsOrAddress)
       setStartCoords({ lat: data.lat, lng: data.lng })
     } else {
@@ -325,14 +169,19 @@ export default function Home() {
   // When map resolves place name from current/from or destination coords (e.g. after tracking or raw coords), update labels
   const handleStartingPointResolved = useCallback((address: string) => {
     if (isTracking) return
+    // If user is using current location, keep the coordinate label and do not overwrite with reverse‑geocoded name
+    if (isUsingCurrentLocation) return
+    // If the current startingPoint looks like coordinates, don't replace it
+    const looksLikeCoords = /^\s*-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?\s*$/.test(startingPoint || "")
+    if (looksLikeCoords) return
     setStartingPoint(address)
-  }, [isTracking])
+  }, [isTracking, isUsingCurrentLocation, startingPoint])
 
   const handleDestinationResolved = useCallback((address: string) => {
     setDestination(address)
   }, [])
 
-  const handleToggleTracking = useCallback(() => {
+  const handleToggleTracking = useCallback(async () => {
     // If we are currently tracking, stop and complete the trip
     if (isTracking) {
       setIsTracking(false)
@@ -375,19 +224,71 @@ export default function Home() {
       return
     }
 
+    // If startingPoint is selected but coords not yet resolved, geocode it now
+    let resolvedStartCoords = startCoords
+    if (startingPoint && !resolvedStartCoords && !isUsingCurrentLocation) {
+      try {
+        const resolved = await geocodeLocation(startingPoint)
+        if (resolved) {
+          resolvedStartCoords = resolved
+          setStartCoords(resolved)
+        }
+      } catch (_) { /* ignore */ }
+    }
+
+    // If the user already selected a FROM location manually, use it directly
+    // without overriding it with the current GPS location
+    const effectiveStartCoords = resolvedStartCoords
+    if (effectiveStartCoords && startingPoint) {
+      const fromLat = effectiveStartCoords.lat
+      const fromLng = effectiveStartCoords.lng
+      const fromLabel = startingPoint
+
+      originalStartingPointRef.current = fromLabel
+      originalStartCoordsRef.current = { lat: fromLat, lng: fromLng }
+
+
+      const saveAndStart = async () => {
+        if (user) {
+          tripSavedRef.current = true
+          try {
+            const tripId = await saveTrip(
+              fromLabel,
+              { lat: fromLat, lng: fromLng },
+              destination || "",
+              destCoords,
+              fare,
+              user.uid
+            )
+            if (tripId) currentTripIdRef.current = tripId
+          } catch (saveErr: any) {
+            tripSavedRef.current = false
+            const msg = saveErr?.message || String(saveErr)
+            if (msg.includes("User not authenticated")) {
+              alert("Tracking started. Trip could not be saved — please sign in to save trip history.")
+            } else {
+              alert("Tracking started. Trip could not be saved to history.")
+            }
+          }
+        }
+        setIsTracking(true)
+      }
+
+      saveAndStart()
+      return
+    }
+
+    // No FROM selected — fall back to current GPS location
     let gotLocation = false
     getCurrentLocationWithLabel()
       .then(({ lat, lng, label }) => {
         gotLocation = true
-        // Update point A to current user location
         setStartCoords({ lat, lng })
         setStartingPoint(label)
 
-        // Remember original values while tracking is active
         originalStartingPointRef.current = label
         originalStartCoordsRef.current = { lat, lng }
 
-        // Persist trip in Firestore only if user is signed in
         if (user) {
           tripSavedRef.current = true
           return saveTrip(
@@ -408,7 +309,6 @@ export default function Home() {
         if (tripId) {
           currentTripIdRef.current = tripId
         }
-        // Enable tracking so MapComponent can start live GPS tracking
         setIsTracking(true)
       })
       .catch((err) => {
@@ -416,7 +316,6 @@ export default function Home() {
         tripSavedRef.current = false
         const msg = err?.message || String(err)
         if (gotLocation) {
-          // Location OK – start tracking anyway; save failed
           setIsTracking(true)
           if (msg.includes("User not authenticated")) {
             alert("Tracking started. Trip could not be saved — please sign in to save trip history.")
@@ -426,7 +325,6 @@ export default function Home() {
             alert("Tracking started. Trip could not be saved to history.")
           }
         } else {
-          // Location failed – cannot track
           if (msg.includes("geolocation") || msg.includes("location") || err?.code === 1) {
             alert("Could not get your location. Please allow location access and try again.")
           } else if (msg.includes("not supported")) {
@@ -451,9 +349,21 @@ export default function Home() {
     <div className="flex flex-col md:flex-row min-h-[100dvh] h-[100dvh] md:h-screen w-full max-w-[100vw] bg-background relative overflow-hidden">
       {/* Left Panel - Hidden on mobile, visible on desktop */}
       <div className="hidden md:block">
+        {/* Back Button */}
+        <div className="p-4 border-b border-border">
+          <Button
+            variant="outline"
+            onClick={() => router.push('/user')}
+            className="gap-2"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to Home
+          </Button>
+        </div>
+        
         <NavigationPanel
           destination={destination}
-          setDestination={setDestination}
+          setDestination={setDestinationSafe}
           startingPoint={startingPoint}
           setStartingPoint={setStartingPointSafe}
           fare={fare}
@@ -465,11 +375,26 @@ export default function Home() {
           onMapClickModeChange={setMapClickMode}
           onStartingPointCoordsChange={setStartCoords}
           onDestinationCoordsChange={setDestCoords}
+          currentLocationSelected={isUsingCurrentLocation}
+          currentLocationCoords={startCoords}
+          isUsingCurrentLocation={isUsingCurrentLocation}
         />
       </div>
 
       {/* Right Panel - Map - on mobile add padding-bottom so map is visible above the bottom sheet */}
       <div className="flex-1 relative z-0 isolate w-full min-h-0 md:h-auto md:min-h-full pb-80 md:pb-0">
+        {/* Back Button - Mobile only */}
+        <div className="md:hidden absolute top-4 left-2 z-[99999]">
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => router.push('/user')}
+            className="bg-background/95 backdrop-blur-md border-border shadow-lg hover:bg-background"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Button>
+        </div>
+        
         <MapComponent
           startingPoint={startingPoint}
           destination={destination}
@@ -481,6 +406,7 @@ export default function Home() {
           onStartingPointResolved={handleStartingPointResolved}
           onDestinationResolved={handleDestinationResolved}
           startTracking={isTracking}
+          isUsingCurrentLocation={isUsingCurrentLocation}
         />
       </div>
 
@@ -488,7 +414,7 @@ export default function Home() {
       <div className="md:hidden fixed bottom-0 left-0 right-0 z-[9999] bg-background border-t border-border shadow-lg max-h-[70vh] overflow-y-auto pwa-bottom-safe pwa-mobile-sheet">
         <NavigationPanel
           destination={destination}
-          setDestination={setDestination}
+          setDestination={setDestinationSafe}
           startingPoint={startingPoint}
           setStartingPoint={setStartingPointSafe}
           fare={fare}
@@ -500,6 +426,9 @@ export default function Home() {
           onMapClickModeChange={setMapClickMode}
           onStartingPointCoordsChange={setStartCoords}
           onDestinationCoordsChange={setDestCoords}
+          currentLocationSelected={isUsingCurrentLocation}
+          currentLocationCoords={startCoords}
+          isUsingCurrentLocation={isUsingCurrentLocation}
         />
       </div>
     </div>

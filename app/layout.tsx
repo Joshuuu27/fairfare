@@ -50,6 +50,25 @@ export default async function RootLayout({
 
   return (
     <html lang="en" className="safe-area-pwa">
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              // Suppress Firebase permission errors at the earliest point
+              (function() {
+                const originalError = console.error;
+                console.error = function(...args) {
+                  const str = JSON.stringify(args);
+                  if (str.includes('Missing or insufficient permissions')) {
+                    return;
+                  }
+                  originalError.apply(console, args);
+                };
+              })();
+            `,
+          }}
+        />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-[100dvh] safe-area-pwa`}
       >

@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { MoreHorizontal, Trash2, Eye, Edit, Users, ChevronDown } from "lucide-react";
+import { MoreHorizontal, Trash2, Eye, Edit, Users, ChevronDown, QrCode } from "lucide-react";
 import { toast } from "react-toastify";
 import AddDriverModal from "./add-driver-modal";
 import EditOperatorModal from "./edit-operator-modal";
@@ -124,6 +124,16 @@ export function OperatorsTable({ data, onOperatorUpdated }: OperatorsTableProps)
               >
                 <Edit className="w-4 h-4" />
                 Edit Details
+              </DropdownMenuItem>
+
+              <DropdownMenuItem
+                onClick={() => {
+                  window.location.href = `/franchising/operators/${operator.id}/qr`;
+                }}
+                className="flex items-center gap-2"
+              >
+                <QrCode className="w-4 h-4" />
+                Generate QR Code
               </DropdownMenuItem>
 
               <DropdownMenuSeparator />

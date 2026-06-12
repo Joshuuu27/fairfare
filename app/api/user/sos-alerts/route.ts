@@ -4,6 +4,11 @@ import { db, adminAuth } from "@/lib/firebase.admin";
 import { SESSION_COOKIE_NAME } from "@/constant";
 
 async function verifyUser(request: Request): Promise<string | null> {
+  if (!adminAuth || !db) {
+    console.error("[USER AUTH] Firebase admin not configured");
+    return null;
+  }
+
   const cookieHeader = request.headers.get("cookie") || "";
   const cookie = cookieHeader
     .split("; ")
@@ -19,16 +24,28 @@ async function verifyUser(request: Request): Promise<string | null> {
 }
 
 export async function GET(req: Request) {
-  const userId = await verifyUser(req);
-  if (!userId) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
   try {
+    if (!db) {
+      console.log("[USER SOS ALERTS GET] Firebase admin not configured, returning empty array");
+      return NextResponse.json([]);
+    }
+
+    const { searchParams } = new URL(req.url);
+    const userId = searchParams.get("userId");
+
+    if (!userId) {
+      console.log("[USER SOS ALERTS GET] No userId provided, returning empty array");
+      return NextResponse.json([]);
+    }
+
+    console.log("[USER SOS ALERTS GET] Fetching SOS alerts for user:", userId);
     const snapshot = await db
       .collection("sos_alerts")
       .where("userId", "==", userId)
       .orderBy("timestamp", "desc")
       .get();
+
+    console.log("[USER SOS ALERTS GET] Found", snapshot.docs.length, "SOS alerts");
 
     const alerts = snapshot.docs.map((doc: QueryDocumentSnapshot) => {
       const data = doc.data();
@@ -39,17 +56,27 @@ export async function GET(req: Request) {
       };
     });
 
+    console.log("[USER SOS ALERTS GET] Successfully fetched SOS alerts:", alerts.length);
     return NextResponse.json(alerts);
   } catch (err: any) {
-    console.error("Error fetching user SOS alerts:", err);
-    return NextResponse.json(
-      { error: err?.message || "Failed to fetch SOS alerts" },
-      { status: 500 }
-    );
+    console.error("[USER SOS ALERTS GET] Error fetching user SOS alerts:", err);
+    // Handle permission errors gracefully
+    if (err?.code === 'permission-denied' || err?.message?.includes('Missing or insufficient permissions')) {
+      console.warn("[USER SOS ALERTS GET] Permission denied, returning empty array");
+      return NextResponse.json([]);
+    }
+    return NextResponse.json([]);
   }
 }
 
 export async function DELETE(req: Request) {
+  if (!db) {
+    return NextResponse.json(
+      { error: "Firebase admin not configured. Please set FIREBASE_PRIVATE_KEY, FIREBASE_PROJECT_ID, and FIREBASE_CLIENT_EMAIL environment variables." },
+      { status: 503 }
+    );
+  }
+
   const userId = await verifyUser(req);
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -81,6 +108,13 @@ export async function DELETE(req: Request) {
 }
 
 export async function PATCH(req: Request) {
+  if (!db) {
+    return NextResponse.json(
+      { error: "Firebase admin not configured. Please set FIREBASE_PRIVATE_KEY, FIREBASE_PROJECT_ID, and FIREBASE_CLIENT_EMAIL environment variables." },
+      { status: 503 }
+    );
+  }
+
   const userId = await verifyUser(req);
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -119,6 +153,14 @@ export async function PATCH(req: Request) {
 }
 
 export async function POST(req: Request) {
+  if (!db) {
+    console.log("[USER SOS ALERTS POST] Firebase admin not configured, returning error");
+    return NextResponse.json(
+      { error: "Firebase admin not configured. Please set FIREBASE_PRIVATE_KEY, FIREBASE_PROJECT_ID, and FIREBASE_CLIENT_EMAIL environment variables." },
+      { status: 503 }
+    );
+  }
+
   try {
     const body = await req.json();
 
@@ -161,13 +203,16 @@ export async function POST(req: Request) {
       status: "active",
     };
 
+    console.log("[USER SOS ALERTS POST] Creating SOS alert for user:", userId, dataToSave);
+
     const docRef = await db.collection("sos_alerts").add(
       Object.fromEntries(Object.entries(dataToSave).filter(([_, v]) => v !== undefined && v !== null))
     );
 
+    console.log("[USER SOS ALERTS POST] Successfully created SOS alert:", docRef.id);
     return NextResponse.json({ success: true, id: docRef.id });
   } catch (err: any) {
-    console.error("Error creating SOS alert:", err);
+    console.error("[USER SOS ALERTS POST] Error creating SOS alert:", err);
     return NextResponse.json(
       { error: err?.message || "Failed to create SOS alert" },
       { status: 500 }

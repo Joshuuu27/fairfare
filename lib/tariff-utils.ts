@@ -1,6 +1,7 @@
 import tariffData from "@/tariff.json";
 import { db } from "@/lib/firebase.browser";
 import { doc, getDoc } from "firebase/firestore";
+import { geocodeLocation } from "@/lib/free-map-utils";
 
 interface FareRate {
   "40.00-49.99": number;
@@ -37,6 +38,11 @@ let tariffDataCache: FareMatrixItem[] | null = null;
 let tariffDataCacheTime: number = 0;
 const TARIFF_CACHE_DURATION = 2 * 60 * 1000; // 2 minutes
 
+// Cache for fare lookup results to avoid repeated calculations
+const fareLookupCache = new Map<string, number | null>();
+let fareLookupCacheTime: number = 0;
+const FARE_CACHE_DURATION = 1 * 60 * 1000; // 1 minute
+
 const TARIFF_COLLECTION = "tariff";
 const TARIFF_DOC_ID = "fare_matrix";
 
@@ -58,6 +64,9 @@ async function getTariffData(): Promise<FareMatrixItem[]> {
   }
 
   try {
+    if (!db) {
+      throw new Error("Firestore not initialized");
+    }
     const tariffRef = doc(db, TARIFF_COLLECTION, TARIFF_DOC_ID);
     const tariffSnap = await getDoc(tariffRef);
     if (tariffSnap.exists()) {
@@ -142,10 +151,22 @@ function calculateDistance(coord1: Coordinates, coord2: Coordinates): number {
   return R * c;
 }
 
-/**
- * Gets coordinates for a location string using Google Maps Geocoding API.
- * Uses cache to avoid repeated API calls.
- */
+function shouldAppendMatiContext(location: string): boolean {
+  const normalized = location.toLowerCase();
+  if (normalized.includes("mati") || normalized.includes("davao") || normalized.includes("philippines")) {
+    return false;
+  }
+  if (normalized.includes("terminal") || normalized.includes("school") || normalized.includes("beach") || normalized.includes("village") || normalized.includes("public market") || normalized.includes("road") || normalized.includes("drive") || normalized.includes("proper") || normalized.includes("elementary") || normalized.includes("high school")) {
+    return true;
+  }
+  // If the location is short and appears to be a local barangay/place name, append Mati context.
+  return location.trim().split(" ").length <= 4;
+}
+
+function withMatiContext(location: string): string {
+  return `${location}, Mati, Davao Oriental, Philippines`;
+}
+
 async function getLocationCoordinates(location: string): Promise<Coordinates | null> {
   // Check cache first
   const cacheKey = location.toLowerCase().trim();
@@ -164,25 +185,18 @@ async function getLocationCoordinates(location: string): Promise<Coordinates | n
     return coords;
   }
 
-  // Try to geocode if Google Maps is available
-  if (typeof window !== "undefined" && (window as any).google && (window as any).google.maps) {
-    return new Promise((resolve) => {
-      const geocoder = new (window as any).google.maps.Geocoder();
-      geocoder.geocode({ address: location }, (results: any, status: string) => {
-        if (status === (window as any).google.maps.GeocoderStatus.OK && results && results[0]) {
-          const loc = results[0].geometry.location;
-          const coords = {
-            lat: loc.lat(),
-            lng: loc.lng()
-          };
-          locationCoordinatesCache.set(cacheKey, coords);
-          resolve(coords);
-        } else {
-          locationCoordinatesCache.set(cacheKey, null);
-          resolve(null);
-        }
-      });
-    });
+  const coords = await geocodeLocation(location);
+  if (coords) {
+    locationCoordinatesCache.set(cacheKey, coords);
+    return coords;
+  }
+
+  if (shouldAppendMatiContext(location)) {
+    const coordsWithContext = await geocodeLocation(withMatiContext(location));
+    if (coordsWithContext) {
+      locationCoordinatesCache.set(cacheKey, coordsWithContext);
+      return coordsWithContext;
+    }
   }
 
   locationCoordinatesCache.set(cacheKey, null);
@@ -342,8 +356,8 @@ function calculateMatchScore(
 /**
  * Looks up tariff fare for a given route (from -> to).
  * Uses both text matching and geographic coordinate matching with fallback to closest match.
- * Returns the fare if found (exact or close match), null if no reasonable match found.
- * 
+ * Returns the fare if found (exact or close match), or falls back to distance-based calculation.
+ *
  * @param from - Starting location (string or coordinates)
  * @param to - Destination location (string or coordinates)
  * @param fromCoords - Optional coordinates for starting location
@@ -360,6 +374,15 @@ export async function lookupTariffFare(
 ): Promise<number | null> {
   if (!from || !to) {
     return null;
+  }
+
+  // Create cache key
+  const cacheKey = `${from}|${to}|${currentGasPrice}`;
+  const now = Date.now();
+
+  // Check cache first
+  if (fareLookupCache.has(cacheKey) && (now - fareLookupCacheTime) < FARE_CACHE_DURATION) {
+    return fareLookupCache.get(cacheKey) || null;
   }
 
   // Fetch current gas price if not provided
@@ -389,14 +412,14 @@ export async function lookupTariffFare(
   // Search through fare matrix
   for (const matrixItem of fareMatrix) {
     // Get coordinates for matrix "from" location
-    const matrixFromCoords = fromCoordinates 
+    const matrixFromCoords = fromCoordinates
       ? await getLocationCoordinates(matrixItem.from)
       : null;
 
     // Check if "from" location matches (text or geographic)
     const fromMatchesText = locationMatches(from, matrixItem.from);
     let fromMatchesGeo = false;
-    
+
     if (fromCoordinates && matrixFromCoords) {
       // Use larger radius for "close" matching (500m instead of 100m)
       fromMatchesGeo = coordinatesWithinRadius(fromCoordinates, matrixFromCoords, 500);
@@ -408,16 +431,16 @@ export async function lookupTariffFare(
         // Check if "to" location matches any part of the route's "to" string
         // The "to" field can contain multiple locations separated by commas
         const routeDestinations = route.to.split(",").map(dest => dest.trim());
-        
+
         for (const routeDest of routeDestinations) {
           const toMatchesText = locationMatches(to, routeDest);
           let toMatchesGeo = false;
           let routeDestCoords: Coordinates | null = null;
-          
+
           if (toCoordinates) {
             routeDestCoords = await getLocationCoordinates(routeDest);
             // Use larger radius for "close" matching (500m instead of 100m)
-            toMatchesGeo = routeDestCoords 
+            toMatchesGeo = routeDestCoords
               ? coordinatesWithinRadius(toCoordinates, routeDestCoords, 500)
               : false;
           }
@@ -454,17 +477,17 @@ export async function lookupTariffFare(
       // Even if "from" doesn't match exactly, check if it's close
       if (fromCoordinates && matrixFromCoords) {
         const fromDistance = calculateDistance(fromCoordinates, matrixFromCoords);
-        
+
         // If "from" is within 2km, check all routes for this origin
         if (fromDistance <= 2000) {
           for (const route of matrixItem.routes) {
             const routeDestinations = route.to.split(",").map(dest => dest.trim());
-            
+
             for (const routeDest of routeDestinations) {
-              const routeDestCoords = toCoordinates 
+              const routeDestCoords = toCoordinates
                 ? await getLocationCoordinates(routeDest)
                 : null;
-              
+
               const matchScore = calculateMatchScore(
                 from,
                 to,
@@ -493,10 +516,117 @@ export async function lookupTariffFare(
 
   // Return the best match if we found one with a reasonable score
   if (bestMatch && bestMatch.score >= MIN_MATCH_SCORE) {
+    // Cache the result
+    fareLookupCache.set(cacheKey, bestMatch.fare);
+    fareLookupCacheTime = now;
     return bestMatch.fare;
   }
 
+  // Fallback: Calculate fare based on distance if coordinates are available
+  if (fromCoordinates && toCoordinates) {
+    const distanceMeters = calculateDistance(fromCoordinates, toCoordinates);
+    const distanceKm = distanceMeters / 1000;
+    const fallbackFare = getDefaultFare(distanceKm);
+    // Cache the fallback result
+    fareLookupCache.set(cacheKey, fallbackFare);
+    fareLookupCacheTime = now;
+    return fallbackFare;
+  }
+
+  // Cache null result
+  fareLookupCache.set(cacheKey, null);
+  fareLookupCacheTime = now;
   return null;
+}
+
+/**
+ * Gets all unique "from" locations from the tariff data.
+ * Useful for populating dropdown selects.
+ */
+export async function getFromLocations(): Promise<string[]> {
+  const fareMatrix = await getTariffData();
+  return fareMatrix.map(item => item.from);
+}
+
+/**
+ * Gets all individual "to" locations for a specific "from" location.
+ * Splits comma-separated location strings into individual locations.
+ * Useful for populating destination dropdowns based on selected origin.
+ */
+export async function getToLocationsByFrom(fromLocation: string): Promise<string[]> {
+  const fareMatrix = await getTariffData();
+  const matrixItem = fareMatrix.find(item => item.from === fromLocation);
+  
+  if (!matrixItem) {
+    return [];
+  }
+
+  // Extract all unique "to" locations, splitting by comma
+  const toLocations = new Set<string>();
+  for (const route of matrixItem.routes) {
+    const destinations = route.to.split(",").map(dest => dest.trim());
+    destinations.forEach(dest => {
+      if (dest) {
+        toLocations.add(dest);
+      }
+    });
+  }
+
+  return Array.from(toLocations).sort();
+}
+
+/**
+ * Gets all unique locations (both from and to) from the tariff data.
+ * Useful for autocomplete or general location selection.
+ */
+export async function getAllLocations(): Promise<string[]> {
+  const fareMatrix = await getTariffData();
+  const allLocations = new Set<string>();
+
+  // Add all "from" locations
+  fareMatrix.forEach(item => {
+    allLocations.add(item.from);
+  });
+
+  // Add all "to" locations (split by comma)
+  fareMatrix.forEach(item => {
+    item.routes.forEach(route => {
+      const destinations = route.to.split(",").map(dest => dest.trim());
+      destinations.forEach(dest => {
+        if (dest) {
+          allLocations.add(dest);
+        }
+      });
+    });
+  });
+
+  return Array.from(allLocations).sort();
+}
+
+/**
+ * Finds the nearest "from" location to a given set of coordinates.
+ * Returns the location name and its distance in meters.
+ */
+export async function findNearestFromLocation(
+  coords: Coordinates
+): Promise<{ location: string; distance: number } | null> {
+  const fareMatrix = await getTariffData();
+  let nearest: { location: string; distance: number } | null = null;
+
+  for (const matrixItem of fareMatrix) {
+    const matrixFromCoords = await getLocationCoordinates(matrixItem.from);
+    if (matrixFromCoords) {
+      const distance = calculateDistance(coords, matrixFromCoords);
+      if (!nearest || distance < nearest.distance) {
+        nearest = {
+          location: matrixItem.from,
+          distance,
+        };
+      }
+    }
+  }
+
+  return nearest;
 }
 
 /**

@@ -95,33 +95,21 @@ export default function CommendationPage() {
       setLoading(true);
       const data = await getCommuterCommendationsViaAPI(user!.uid);
       
-      // Fetch plate numbers from vehicles collection for each commendation
-      const commendationsWithPlateNumbers = await Promise.all(
-        data.map(async (commendation) => {
-          let fetchedPlateNumber = "";
-          if (commendation.driverId) {
-            try {
-              const vehicles = await getDriverVehicles(commendation.driverId);
-              if (vehicles.length > 0) {
-                fetchedPlateNumber = vehicles[0].plateNumber;
-              }
-            } catch (error) {
-              console.error(`Error fetching vehicle for driver ${commendation.driverId}:`, error);
-              // Use the plateNumber from commendation as fallback
-              fetchedPlateNumber = commendation.plateNumber || "";
-            }
-          }
-          return {
-            ...commendation,
-            fetchedPlateNumber,
-          };
-        })
-      );
+      // Use data directly without additional API calls for better performance
+      const commendationsWithPlateNumbers = data.map((commendation) => ({
+        ...commendation,
+        fetchedPlateNumber: commendation.plateNumber || "N/A",
+      }));
       
       setCommendations(commendationsWithPlateNumbers);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error fetching commendations:", error);
-      toast.error("Failed to load commendation history");
+      const errorMessage = error?.message || "Failed to load commendation history";
+      if (errorMessage.includes("Firestore not initialized") || errorMessage.includes("Firebase not configured")) {
+        toast.error("Firebase is not configured. Please contact the administrator.");
+      } else {
+        toast.error(errorMessage);
+      }
     } finally {
       setLoading(false);
     }

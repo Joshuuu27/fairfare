@@ -44,8 +44,6 @@ import Header from "@/components/admin/admin-header";
 import { toast } from "react-toastify";
 import { getGasPriceRange } from "@/lib/tariff-utils";
 import { Fuel } from "lucide-react";
-import { db } from "@/lib/firebase.browser";
-import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 
 interface FareRate {
   "40.00-49.99": number;
@@ -106,34 +104,29 @@ function convertToFareMatrix(data: TariffRoute[]): FareMatrixItem[] {
   return Array.from(matrixMap.values());
 }
 
-// Helper function to save fare_matrix to Firestore
+// Use server APIs so browser never writes Firestore directly (avoids permission errors)
 async function saveTariffToFirestore(fareMatrix: FareMatrixItem[]): Promise<void> {
-  try {
-    const tariffRef = doc(db, TARIFF_COLLECTION, TARIFF_DOC_ID);
-    await setDoc(tariffRef, {
+  const res = await fetch("/api/franchising/tariff", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
       fare_matrix: fareMatrix,
       note: tariffData.note || "Tariff rates based on gasoline price ranges",
-      updatedAt: serverTimestamp(),
-    }, { merge: true });
-  } catch (error) {
-    console.error("Error saving tariff to Firestore:", error);
-    throw error;
+    }),
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body?.error || "Failed to save tariff");
   }
 }
 
-// Helper function to load fare_matrix from Firestore
 async function loadTariffFromFirestore(): Promise<FareMatrixItem[] | null> {
   try {
-    const tariffRef = doc(db, TARIFF_COLLECTION, TARIFF_DOC_ID);
-    const tariffSnap = await getDoc(tariffRef);
-    
-    if (tariffSnap.exists()) {
-      const data = tariffSnap.data();
-      return data.fare_matrix as FareMatrixItem[];
-    }
-    return null;
-  } catch (error) {
-    console.error("Error loading tariff from Firestore:", error);
+    const res = await fetch("/api/franchising/tariff", { cache: "no-store" });
+    if (!res.ok) return null;
+    const data = await res.json();
+    return (data?.fare_matrix as FareMatrixItem[] | null) ?? null;
+  } catch {
     return null;
   }
 }
@@ -154,20 +147,17 @@ export default function TariffsPage() {
   const [gasPriceInput, setGasPriceInput] = React.useState<string>("");
 
   React.useEffect(() => {
-    // Load current gas price from Firestore
+    // Load current gas price from API
     const loadGasPrice = async () => {
       try {
-        const settingsRef = doc(db, "settings", SETTINGS_DOC_ID);
-        const settingsSnap = await getDoc(settingsRef);
-        
-        if (settingsSnap.exists()) {
-          const gasPrice = settingsSnap.data()[GAS_PRICE_FIELD];
-          if (gasPrice !== undefined && gasPrice !== null) {
-            const price = typeof gasPrice === "number" ? gasPrice : parseFloat(gasPrice);
-            if (!isNaN(price)) {
-              setCurrentGasPrice(price);
-              setGasPriceInput(price.toString());
-            }
+        const res = await fetch("/api/franchising/settings", { cache: "no-store" });
+        if (res.ok) {
+          const body = await res.json();
+          const gasPrice = body?.currentGasPrice;
+          const price = typeof gasPrice === "number" ? gasPrice : parseFloat(String(gasPrice));
+          if (!isNaN(price)) {
+            setCurrentGasPrice(price);
+            setGasPriceInput(price.toString());
           }
         }
       } catch (error) {
@@ -231,13 +221,16 @@ export default function TariffsPage() {
     }
 
     try {
-      // Save to Firestore
-      const settingsRef = doc(db, "settings", SETTINGS_DOC_ID);
-      await setDoc(settingsRef, {
-        [GAS_PRICE_FIELD]: price,
-        updatedAt: serverTimestamp(),
-        updatedBy: "admin", // You can get the current user ID here if needed
-      }, { merge: true });
+      // Save via API (server-side write)
+      const res = await fetch("/api/franchising/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ [GAS_PRICE_FIELD]: price }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body?.error || "Failed to save gas price");
+      }
 
       setCurrentGasPrice(price);
       // Also save to localStorage as backup

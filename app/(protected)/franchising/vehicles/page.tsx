@@ -25,7 +25,6 @@ import {
 import { EditVehicleModal } from "./edit-vehicle-modal";
 import { DeleteVehicleModal } from "./delete-vehicle-modal";
 import { FranchiseRenewalHistoryModal } from "./franchise-renewal-history-modal";
-import { getDriverLicense } from "@/lib/services/DriverLicenseService";
 
 const VehiclesPage = () => {
   const [vehicles, setVehicles] = useState<OperatorVehicle[]>([]);
@@ -78,8 +77,11 @@ const VehiclesPage = () => {
 
           if (vehicle.assignedDriverId) {
             try {
-              const license = await getDriverLicense(vehicle.assignedDriverId);
-              driverLicenseNumber = license?.licenseNumber || "N/A";
+              const profileRes = await fetch(`/api/drivers/${vehicle.assignedDriverId}/full-profile`);
+              if (profileRes.ok) {
+                const profileData = await profileRes.json();
+                driverLicenseNumber = profileData?.license?.licenseNumber || "N/A";
+              }
             } catch (error) {
               console.error("Error fetching license:", error);
             }

@@ -1,6 +1,9 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* Leaflet CSS for maps */
+@import "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -143,4 +146,24 @@
 }
 .animate-orb-float {
   animation: orb-float 8s ease-in-out infinite;
+}
+
+/* Custom map labels for permanent place names */
+.custom-map-label {
+  background: rgba(255, 255, 255, 0.95);
+  border: 2px solid #333;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #333;
+  white-space: nowrap;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+
+.dark .custom-map-label {
+  background: rgba(30, 30, 30, 0.95);
+  border-color: #fff;
+  color: #fff;
 }

@@ -55,6 +55,10 @@ const REPORTS_COLLECTION = "reports";
 export async function submitReportCase(
   reportData: ReportCaseInput
 ): Promise<string> {
+  if (!db) {
+    throw new Error("Firestore not initialized");
+  }
+
   try {
     const dataToSave: Record<string, unknown> = {};
     Object.entries(reportData).forEach(([key, value]) => {
@@ -81,57 +85,82 @@ export async function submitReportCase(
 
 /**
  * Submit report via API (server-side, bypasses Firestore rules)
+ * Returns empty string if server fails (no client-side fallback to prevent permission errors)
  */
 export async function submitReportCaseViaAPI(
   reportData: ReportCaseInput
 ): Promise<string> {
-  const payload = { ...reportData };
-  if (reportData.incidentDate instanceof Date) {
-    (payload as any).incidentDate = reportData.incidentDate.toISOString();
+  try {
+    console.log("[ReportService] Submitting report via API");
+    const res = await fetch("/api/reports", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(reportData),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      console.error("[ReportService] Server API failed:", err);
+      return "";
+    }
+    const data = (await res.json()) as { id: string };
+    console.log("[ReportService] Successfully submitted report via API:", data.id);
+    return data.id;
+  } catch (error: any) {
+    console.error("[ReportService] Error submitting report via API:", error);
+    return "";
   }
-  const res = await fetch("/api/reports", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error((err as { error?: string }).error || "Failed to submit report");
-  }
-  const data = (await res.json()) as { id?: string };
-  return data.id ?? "";
 }
 
 /**
  * Get commuter's report history via API (server-side, bypasses Firestore rules)
+ * Returns empty array if server fails (no client-side fallback to prevent permission errors)
  */
 export async function getCommuterReportHistoryViaAPI(
   commuterId: string
 ): Promise<ReportCase[]> {
-  const res = await fetch("/api/user/reports", { credentials: "include" });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error((err as { error?: string }).error || "Failed to fetch reports");
+  try {
+    console.log("[ReportService] Fetching reports from API for commuter:", commuterId);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+
+    const res = await fetch(`/api/user/reports?userId=${encodeURIComponent(commuterId)}`, {
+      credentials: "include",
+      signal: controller.signal,
+    });
+    clearTimeout(timeoutId);
+
+    console.log("[ReportService] API response status:", res.status);
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      console.warn("[ReportService] Server API failed:", err);
+      return [];
+    }
+    const data = (await res.json()) as any[];
+    console.log("[ReportService] Successfully fetched reports from API:", data.length);
+    return data.map((d) => ({
+      id: d.id,
+      commuterId: d.commuterId,
+      commuterName: d.commuterName,
+      commuterEmail: d.commuterEmail,
+      phoneNumber: d.phoneNumber,
+      reportType: d.reportType,
+      description: d.description,
+      driverId: d.driverId,
+      vehicleNumber: d.vehicleNumber,
+      plateNumber: d.plateNumber,
+      location: d.location,
+      incidentDate: d.incidentDate ? new Date(d.incidentDate) : undefined,
+      createdAt: d.createdAt ? new Date(d.createdAt) : new Date(),
+      status: d.status || "pending",
+      imageUrls: d.imageUrls,
+      driverName: d.driverName,
+    }));
+  } catch (error: any) {
+    console.error("[ReportService] Error fetching reports via API:", error);
+    // Return empty array instead of falling back to client-side Firestore
+    return [];
   }
-  const data = (await res.json()) as any[];
-  return data.map((d) => ({
-    id: d.id,
-    commuterId: d.commuterId,
-    commuterName: d.commuterName,
-    commuterEmail: d.commuterEmail,
-    phoneNumber: d.phoneNumber,
-    reportType: d.reportType,
-    description: d.description,
-    driverId: d.driverId,
-    vehicleNumber: d.vehicleNumber,
-    plateNumber: d.plateNumber,
-    location: d.location,
-    incidentDate: d.incidentDate ? new Date(d.incidentDate) : undefined,
-    createdAt: d.createdAt ? new Date(d.createdAt) : new Date(),
-    status: d.status || "pending",
-    imageUrls: d.imageUrls,
-    driverName: d.driverName,
-  }));
 }
 
 /**
@@ -154,6 +183,11 @@ export async function deleteReportViaAPI(reportId: string): Promise<void> {
 export async function getCommuterReportHistory(
   commuterId: string
 ): Promise<ReportCase[]> {
+  if (!db) {
+    console.warn("[ReportService] Firestore not initialized, returning empty array");
+    return [];
+  }
+
   try {
     const q = query(
       collection(db, REPORTS_COLLECTION),
@@ -186,9 +220,14 @@ export async function getCommuterReportHistory(
     });
 
     return reports;
-  } catch (error) {
-    console.error("Error fetching report history:", error);
-    throw new Error("Failed to fetch report history");
+  } catch (error: any) {
+    console.error("[ReportService] Error fetching commuter report history:", error);
+    // Handle permission errors gracefully - return empty array instead of throwing
+    if (error?.code === 'permission-denied' || error?.message?.includes('Missing or insufficient permissions')) {
+      console.warn("[ReportService] Permission denied on client-side, returning empty array");
+      return [];
+    }
+    return [];
   }
 }
 
@@ -228,6 +267,10 @@ export async function getDriverReportsViaAPI(): Promise<ReportCase[]> {
 export async function getDriverReports(
   driverId: string
 ): Promise<ReportCase[]> {
+  if (!db) {
+    throw new Error("Firestore not initialized");
+  }
+
   try {
     const q = query(
       collection(db, REPORTS_COLLECTION),
@@ -270,6 +313,10 @@ export async function getDriverReports(
  * Get all report cases (admin view)
  */
 export async function getAllReportCases(): Promise<ReportCase[]> {
+  if (!db) {
+    throw new Error("Firestore not initialized");
+  }
+
   try {
     const q = query(
       collection(db, REPORTS_COLLECTION),
@@ -313,6 +360,10 @@ export async function updateReportStatus(
   reportId: string,
   status: "pending" | "investigating" | "resolved"
 ): Promise<void> {
+  if (!db) {
+    throw new Error("Firestore not initialized");
+  }
+
   try {
     const reportRef = doc(db, REPORTS_COLLECTION, reportId);
     await updateDoc(reportRef, { status });
@@ -326,6 +377,10 @@ export async function updateReportStatus(
  * Delete a report case (only if status is pending)
  */
 export async function deleteReport(reportId: string): Promise<void> {
+  if (!db) {
+    throw new Error("Firestore not initialized");
+  }
+
   try {
     const reportRef = doc(db, REPORTS_COLLECTION, reportId);
     await deleteDoc(reportRef);

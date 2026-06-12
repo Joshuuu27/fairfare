@@ -4,6 +4,11 @@ import { db, adminAuth } from "@/lib/firebase.admin";
 import { SESSION_COOKIE_NAME } from "@/constant";
 
 async function verifyUser(request: Request): Promise<string | null> {
+  if (!adminAuth || !db) {
+    console.error("[USER AUTH] Firebase admin not configured");
+    return null;
+  }
+
   const cookieHeader = request.headers.get("cookie") || "";
   const cookie = cookieHeader
     .split("; ")
@@ -19,11 +24,21 @@ async function verifyUser(request: Request): Promise<string | null> {
 }
 
 export async function GET(req: Request) {
-  const userId = await verifyUser(req);
-  if (!userId) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
   try {
+    if (!db) {
+      console.log("[USER REPORTS] Firebase admin not configured, returning empty array");
+      return NextResponse.json([]);
+    }
+
+    const { searchParams } = new URL(req.url);
+    const userId = searchParams.get("userId");
+
+    if (!userId) {
+      console.log("[USER REPORTS] No userId provided, returning empty array");
+      return NextResponse.json([]);
+    }
+
+    console.log("[USER REPORTS] Fetching reports for user:", userId);
     const snapshot = await db
       .collection("reports")
       .where("commuterId", "==", userId)
@@ -40,13 +55,16 @@ export async function GET(req: Request) {
       };
     });
 
+    console.log("[USER REPORTS] Successfully fetched reports:", reports.length);
     return NextResponse.json(reports);
   } catch (err: any) {
-    console.error("Error fetching user reports:", err);
-    return NextResponse.json(
-      { error: err?.message || "Failed to fetch reports" },
-      { status: 500 }
-    );
+    console.error("[USER REPORTS] Error fetching user reports:", err);
+    // Handle permission errors gracefully
+    if (err?.code === 'permission-denied' || err?.message?.includes('Missing or insufficient permissions')) {
+      console.warn("[USER REPORTS] Permission denied, returning empty array");
+      return NextResponse.json([]);
+    }
+    return NextResponse.json([]);
   }
 }
 

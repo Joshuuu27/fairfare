@@ -29,14 +29,20 @@ export default function useFirebaseAuth() {
     setLoading(true);
   };
 
-    const signInWithEmailAndPassword = (email: string, password:string) =>
-    _signInWithEmailAndPassword(firebaseAuth, email, password);
+    const signInWithEmailAndPassword = (email: string, password:string) => {
+      if (!firebaseAuth) return Promise.reject(new Error('Firebase Auth not initialized'));
+      return _signInWithEmailAndPassword(firebaseAuth, email, password);
+    };
 
-  const createUserWithEmailAndPassword = (email: string, password:string) =>
-    _createUserWithEmailAndPassword(firebaseAuth, email, password);
+  const createUserWithEmailAndPassword = (email: string, password:string) => {
+    if (!firebaseAuth) return Promise.reject(new Error('Firebase Auth not initialized'));
+    return _createUserWithEmailAndPassword(firebaseAuth, email, password);
+  };
 
-  const signOut = () =>
-    _signOut(firebaseAuth).then(clear);
+  const signOut = () => {
+    if (!firebaseAuth) return Promise.resolve();
+    return _signOut(firebaseAuth).then(clear);
+  };
 
   // Callback for auth state changes
   const authStateChanged = async (user: FirebaseUser | null) => {
@@ -56,6 +62,7 @@ export default function useFirebaseAuth() {
 
   // Wrapper around Firebase onAuthStateChanged
   const onAuthStateChanged = (cb: (user: FirebaseUser | null) => void) => {
+    if (!firebaseAuth) return () => {};
     return _onAuthStateChanged(firebaseAuth, cb);
   };
 

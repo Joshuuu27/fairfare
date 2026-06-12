@@ -3,6 +3,12 @@ import { firebaseAdmin, db } from "@/lib/firebase.admin";
 import { SESSION_COOKIE_NAME } from "@/constant";
 
 export async function POST(req: Request) {
+  // Check if Firebase is configured
+  if (!firebaseAdmin || !db) {
+    console.warn("Firebase Admin not configured - treating as not authenticated");
+    return NextResponse.json({ valid: false });
+  }
+
   try {
     const cookieHeader = req.headers.get("cookie") || "";
     const cookie = cookieHeader

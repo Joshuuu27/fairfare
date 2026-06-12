@@ -1,0 +1,1017 @@
+
+CHAPTER I 
+INTRODUCTION 
+Rationale of the Study 
+          During a 3-week field study at Bobon Toda in August 2025, We observed that Mati City tricycle drivers still rely on printed copies of City Ordinance No. 527, Series of 2022  the official Fare Rate Matrix taped inside their sidecars. Despite the ordinance clearly stating fares like ₱9.00 from Madang Public Market to Bilawan 1&amp;2 at ₱40.00–49.99/Liter fuel price, 4 of 10 passengers I interviewed reported being charged ₱15–₱20 for the same route. The ordinance mandates that “an original copy of fare rate or taripa shall be posted inside the cab visible to the riding public” with a ₱500 fine for violations, yet inconsistent enforcement creates daily disputes. This gap between the LGU’s regulated rates and actual practice is the core problem Fair Fare addresses.
+On a global level, fare transparency and driver accountability are recognized as critical pillars of sustainable urban transport. The International Association of Public Transport (UITP, 2023) stresses that standardized fare computation, real-time driver identification, and accessible passenger feedback mechanisms are essential to build commuter trust and reduce disputes in both formal and informal transit systems. This is particularly relevant for paratransit modes — such as tricycles, jeepneys, and auto-rickshaws — which dominate mobility in Global South cities. Research by Nasr et al. (2023) demonstrates that digital tools like QR code-based driver verification and GPS fare meters have reduced fare-related conflicts by up to 32% in pilot cities across Southeast Asia. However, the study also notes that these technologies fail when fare matrices are not enforced or when drivers lack digital literacy, leading to the same policy-practice gap observed in Mati City.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          
+          In the Philippine context, national agencies have recognized this accountability gap and initiated digital interventions. The Bangko Sentral ng Pilipinas (BSP, 2025), through the Paleng-QR Ph Plus program, promotes QR code-based payments in public markets and tricycles to standardize fares and advance financial inclusion. Early implementation in Bohol’s Dao Public Market demonstrated that digital fare tools reduce cash disputes when paired with LGU ordinances and driver onboarding. Yet, adoption remains uneven nationwide. Rosete (2023) found that tricycle drivers in Cagayan de Oro expressed hesitancy toward digital fare systems, citing unreliable internet, digital literacy gaps, and weak enforcement of existing fare matrices as barriers. These findings mirror the situation in Davao Oriental, where City Ordinance No. 527 establishes clear, fuel-adjusted fare brackets, but fieldwork shows inconsistent application due to limited verification mechanisms and the absence of real-time fare reference tools for commuters. Thus, while national policy frameworks like Paleng-QR Ph Plus exist, their impact is constrained when local transport sectors lack transparent, accessible systems to enforce standardized rates.[Rivas][2023].
+          To address these persistent gaps at the local level, this study proposes the development of Fair Fare, a progressive web application designed specifically for Mati City’s tricycle transportation system. Fair Fare operationalizes City Ordinance No. 527, Series of 2022 by integrating three core functions aligned with both UITP’s global standards and BSP’s national digitalization goals: 1) Standardized fare computation that automatically displays the LGU-approved rate based on pre-defined route distances and current fuel price brackets from the official City Ordinance No.527 fare matrix 2) QR code–based driver and vehicle verification allowing passengers to instantly confirm license ID, franchise status, and vehicle registration before boarding; and 3) A complaint and commendation module that creates a transparent feedback loop between commuters, drivers, and the City Transportation and Management Office. By leveraging location-based services and the existing fare ordinance documented during May 2026 fieldwork at Bobon Toda, Fair Fare aims to convert the static, paper-based taripa into an accessible digital tool, thereby reducing fare disputes, enhancing commuter safety, and strengthening driver accountability without requiring costly infrastructure changes.
+These solutions align with the Philippines’ commitment to the United Nations Sustainable Development Goals, particularly SDG 11: Sustainable Cities and Communities, which emphasizes the development of inclusive, safe, resilient, and sustainable urban mobility (United Nations, n.d). The Philippine government actively applies the SDGs through localized initiatives led by agencies such as the National Economic and Development Authority (NEDA) and the Philippine Statistics Authority (PSA), which monitor progress through the SDG Watch. Programs like the Department of Transportation’s Public Utility Vehicle Modernization Program (PUVMP) and the Bangko Sentral ng Pilipinas’ Paleng-QR Ph Plus initiative illustrate how the country translates SDG 11 into actionable policies for transport and financial inclusion. Within this context, Fair Fare system contributes to the same national vision by promoting standardized fare transparency, commuter safety, and accessibility in tricycle transportation, particularly for semi-urban communities such as Mati City. This study does not aim to fully resolve transportation issues but rather proposes a system towards supporting transparency, safety, and accountability through the use of digital tools.
+1.2 Purpose and Project Description 
+The purpose of this study is to develop Fair Fare, a progressive web application that operationalizes City Ordinance No. 527, Series of 2022 to address fare inconsistencies and safety gaps in Mati City’s tricycle transport system. Fieldwork conducted at Bobon Toda in May 2026 revealed that passengers lack real-time access to the LGU-approved fare matrix, resulting in disputes where drivers charge ₱15–₱20 for the Madang Public Market to Bilawan 1&amp;2 route despite the ordinance setting the rate at ₱9.00 when fuel is ₱40.00–49.99/Liter.
+          Fair Fare is therefore intended to convert the static, paper-based taripa into a digital tool accessible to both locals and tourists. The system is expected to allow users to:
+
+Calculate standard fares by selecting origin (FROM) and destination (TO), with rates automatically pulled from the Ordinance No. 527 matrix and adjusted for current fuel price brackets; 
+Scan a driver’s QR code posted inside the tricycle to instantly view verified details — including license number, franchise status, and plate number — as required by Section 4 of the ordinance;
+Access an SOS function that sends the commuter’s GPS location and driver details to pre-set emergency contacts and the City Transportation and Management Office; 
+View ride history with timestamps and fare paid for personal reference and dispute resolution;  
+Submit complaints or commendations linked to the specific driver’s QR profile, creating an auditable record for CTMO enforcement of the ₱500 violation fine stipulated in Ordinance No. 527. 
+          By digitizing the existing regulatory framework rather than creating new fare rules, the application aims to strengthen compliance with current LGU policy, reduce verbal fare negotiations, and provide commuters with verifiable information before and during their ride. The features are designed to protect commuter rights under Ordinance No. 527 while giving the CTMO data to monitor franchise compliance. 
+1.3 Objectives 
+          The general objective of this study is to design and develop Fair Fare, a progressive web application that digitizes City Ordinance No. 527, Series of 2022 to support fare transparency, commuter safety, and driver accountability in Mati City’s tricycle transportation system. The system translates the LGU-approved Fare Rate Matrix into an accessible digital platform with QR verification and feedback mechanisms, directly addressing the fare inconsistencies documented during May 2026 fieldwork at Bobon Toda.
+Specific Objectives: 
+The specific objectives of the proposed system are to: 
+Implement a standardized fare display module that retrieves and presents exact fares from the Ordinance No. 527 matrix based on commuter-selected origin (FROM) and destination (TO), automatically adjusting for current fuel price brackets such as ₱40.00–49.99/Liter, ₱50.00–59.99/Liter, and above;  
+Integrate a QR code-based driver and vehicle verification system that, when scanned, displays the tricycle’s franchise status, license number, and plate number as required for public posting under Ordinance No. 527, thereby reducing reliance on unverifiable verbal fare quotes; 
+Incorporate an emergency SOS function that transmits the commuter’s real-time GPS coordinates and scanned driver details to pre-registered emergency contacts, addressing safety concerns identified by passengers during interviews at Madang Public Market; 
+Develop a complaint submission feature that logs incidents of overcharging or misconduct against the specific driver’s QR profile, generating a time-stamped record for CTMO review in accordance with the ₱500 penalty provision of Ordinance No. 527;  
+Include a commendation system enabling passengers to submit positive feedback for drivers who strictly comply with the posted fare matrix, promoting constructive accountability; 
+Generate administrative reports that summarize fare queries, complaint frequency, and commendation data per franchise to assist the City Transportation and Management Office (CTMO) in monitoring compliance with Ordinance No. 527 and identifying areas or routes where enforcement personnel may need to be deployed based on recurring commuter complaints and reported violations.  
+Integrate a dynamic interactive map feature using the Google Maps API that visually displays the selected route between the FROM and TO points through a highlighted path for commuter reference and route confirmation, allowing commuters to verify that the ordinance based fare associated with the selected origin and destination aligns with the approved rates under Ordinance No.527 before boarding. The feature is intended solely for route visualization and does not perform GPS based real time fare metering.  
+1.4 Significance of the Study 
+This system will benefit the following groups: 
+           The development of Fair Fare is significant to key stakeholders in Mati City’s public transportation ecosystem, as it directly addresses gaps in the implementation of City Ordinance No. 527, Series of 2022 identified during fieldwork. 
+          For Locals and Tourists, the application provides real-time access to the LGU-approved fare matrix before boarding. This eliminates reliance on handwritten or damaged paper taripas and prevents overcharging incidents like those documented at Bobon Toda in May 2026, where passengers paid ₱15–₱20 for the Madang Public Market to Bilawan 1&amp;2 route despite the ordinance rate of ₱9.00 at ₱40.00–49.99/Liter fuel price. The QR scan feature also allows commuters, especially tourists unfamiliar with local rates, to verify driver identity and franchise legitimacy, reducing safety risks associated with colorum tricycles. The SOS function adds a layer of security by sharing GPS location and driver details during emergencies.
+          For the City Transportation and Management Office (CTMO) and Franchise Officers, Fair Fare digitizes enforcement of Ordinance No. 527 without requiring additional personnel or infrastructure. The complaint module automatically logs violations with timestamps, driver QR profiles, and fare details, creating auditable evidence to support the ₱500 penalty for non-posting of taripa or overcharging. Administrative reports generated by the system provide data on complaint frequency per franchise, enabling CTMO to identify repeat violators and monitor citywide compliance with fuel-adjusted fare brackets. This transforms enforcement from reactive, paper-based filing to proactive, data-driven monitoring.  
+          For Tricycle Drivers and Operators, the system protects compliant drivers from false overcharging accusations by providing passengers with a digital receipt of the ordinance-based fare. The commendation feature creates positive reinforcement for drivers who consistently follow the fare matrix, improving public trust in the sector. By standardizing fare computation, Fair Fare also reduces verbal negotiations at terminals like Madang Public Market, minimizing conflict between drivers and passengers. Drivers benefit from the QR system as it serves as digital proof of franchise legitimacy, distinguishing them from colorum operators.
+1.5 Scope and Limitations 
+FairFare: A Progressive Web Application for Fare Estimation, Driver Information, and Feedback in Tricycle Services of Mati City is a proposed system intended to support improvements in fare transparency, commuter safety, and driver accountability within the City of Mati’s tricycle transport system. Establishing the scope and limitations of this study provides a clear understanding of its intended functions and the constraints involved in its development and usage.
+Scope
+          This study covers the design and development of Fair Fare, a progressive web application deployed for tricycle commuters, drivers, and the City Transportation and Management Office in Mati City, Davao Oriental. The system scope is delimited to the following: 
+Geographic Coverage: The fare matrix and route data are based exclusively on City Ordinance No. 527, Series of 2022, which governs 26 barangays in Mati City. Initial testing and data gathering were conducted at Bobon Toda, with route samples from Madang Public Market to destinations including Bilawan 1&amp;2, Brgy. Hall Sainz, and Dahican Beach.
+Fare Computation: The application calculates fares strictly using the official LGU-approved brackets from Ordinance No. 527, including adjustments for fuel prices at ₱40.00–49.99/Liter, ₱50.00–59.99/Liter, and ₱60.00 and above. Special discounts for students, senior citizens, and PWDs as stated in the ordinance are also included.  
+Core Functions: The system is limited to seven features: FROM/TO fare calculator, QR code driver/vehicle verification, SOS with GPS location sharing, ride history log, complaint submission, commendation submission, and administrative reports for CTMO.  
+Platform: Fair Fare is developed as a Progressive Web App (PWA) accessible via Android mobile browsers. It does not require installation from Google Play Store to accommodate users with limited storage.
+Users: The study involves three user groups — commuters (locals and tourists), franchised tricycle drivers registered with Mati CTMO, and CTMO administrative personnel. 
+
+
+Limitations
+The study acknowledges the following limitations:
+No Real-Time GPS Metering: The application does not measure actual travel distance via GPS. Fare computation relies on pre-set distances between barangays as defined in Ordinance No. 527. Deviations due to rerouting, traffic, or road closures are not automatically factored into the fare.
+Fuel Price Input: The system does not automatically detect current fuel prices. CTMO or system administrators must manually update the active fuel price bracket to ensure the correct matrix is displayed to users.  
+Internet Dependency: QR verification, SOS, and complaint submission require mobile data or Wi-Fi. The fare calculator can function offline once the PWA is cached. However, verification features will be inaccessible without an active internet connection. In cases of weak or unstable connectivity, particularly in remote or low signal areas such as Dahican Beach, scanned QR verification requests and complaint submissions will be temporarily stored in a local device queue. These records will automatically synchronize to the firebase database  once connectivity is restored. During offline operation, the system may still display previously cached fare and driver information. However, real time franchise verification and emergency SOS notification delivery cannot be guaranteed until network access becomes available.
+Device Limitation: The application is optimized for Android devices only. iOS compatibility and testing are beyond the scope of this study due to time and resource constraints. 
+No Online Payment Integration: Fair Fare does not process cashless transactions or e-wallet payments. It is limited to fare reference, verification, and reporting, distinguishing it from BSP’s Paleng-QR Ph Plus payment system. 
+Franchise Verification: The system can only verify tricycles with QR codes issued by CTMO. Colorum or unregistered tricycles operating without QR stickers cannot be verified through the application.
+Geographic Restriction: The fare matrix is not applicable to tricycles operating outside Mati City or in other municipalities. The study does not cover pedicabs, habal-habal, or other modes of transport.
+1.6 Conceptual Framework 
+INPUT
+Information from commuter such as current location (FROM) and destination (TO)
+QR code input from the driver’s registered tricycle
+User generated feedback or complaints
+1326938131064000Franchise officer records of drivers and vehicles,including entered driver details used to generate official QR codes for identification and verification.
+PROCESS
+Fare computation based on fuel-price adjusted brackets as per City Ordinance No. 527.
+QR code scanning and retrieval of essential driver/vehicle data
+Logging and analysis of reports and feedback
+Logging of ride history and trip details
+134366087016100Triggering the SOS alert system when needed
+OUTPUT
+Accurate fare estimates between two points 
+Display of verified driver information for accountability
+Registered complaints and commendations for driver behavior
+Ride history records accessible to users 
+Emergency response initiation this system aims to benefit both the commuters and the local government by promoting fair fare practices, strengthening driver accountability, and improving safety in public transport.
+
+Figure 1.1 Conceptual Framework of FairFare 
+The development follows the Input–Process–Output (IPO) model (see Figure 1.1), illustrating how collected data is transformed to meet the system’s objectives of transparency, accountability, and safety in tricycle transportation within the City of Mati. Inputs include commuter-provided trip details such as current location (FROM) and destination (TO), QR code scans from registered tricycles for driver identification, user-generated feedback or complaints, and emergency reports from the SOS feature. These inputs undergo processes such as fare computation based on a fixed per-kilometer rate, QR code scanning for retrieval of verified driver and vehicle data, logging and analysis of reports and feedback for performance monitoring, recording of ride histories, and activation of the SOS alert system during emergencies. The resulting outputs are accurate fare estimates, public display of verified driver information, documented complaints and commendations, accessible ride history records, and prompt initiation of emergency responses. All in all, these outputs aim to benefit both commuters and the local government by promoting fair fare practices, strengthening driver accountability, and enhancing safety in public transport.  
+1.8 Definition of Terms 
+          For clarity and consistency, the following terms are defined conceptually and operationally as used in this study:
+City Ordinance No. 527, Series of 2022 Conceptual: A local legislation enacted by a city council to regulate public services. Operational: In this study, it refers to Mati City’s “Tricycle Fare Rate Matrix Ordinance” which mandates standardized fares for tricycle-for-hire units, including specific rates per barangay-to-barangay route adjusted by fuel price brackets: ₱40.00–49.99/Liter, ₱50.00–59.99/Liter, and ₱60.00 and above. It also imposes a ₱500 penalty for failure to post the fare matrix inside the tricycle. 
+Fair Fare Conceptual
+A digital tool designed to promote equitable pricing. Operational: The progressive web application developed in this study that digitizes Ordinance No. 527. It provides fare calculation, QR-based driver verification, SOS function, and complaint/commendation modules for Mati City’s tricycle sector.
+Fare Rate Matrix / Taripa
+Conceptual: A chart showing approved transportation fares between locations. Operational: The paper-based table mandated by Ordinance No. 527 containing official fares, such as ₱9.00 from Madang Public Market to Bilawan 1&amp;2 when fuel is ₱40.00–49.99/Liter. Fair Fare converts this matrix into a digital, searchable format.
+QR Code (Quick Response Code) Conceptual
+A two-dimensional barcode that stores data accessible via smartphone scan. Operational: In this study, a unique code assigned by Mati CTMO to each franchised tricycle. When scanned through Fair Fare, it displays the driver’s license number, franchise number, plate number, and operator name for verification.
+Progressive Web Application (PWA) Conceptual
+A web-based application that functions like a mobile app and works offline. Operational: The technology used to develop Fair Fare, allowing commuters to access the fare calculator via Android browsers without downloading from an app store, addressing storage limitations observed during fieldwork at Bobon Toda.
+CTMO Conceptual
+A local government unit responsible for traffic management. Operational: The City Transportation and Management Office of Mati City, Davao Oriental. It is the primary administrative user of Fair Fare and the issuing authority for tricycle franchises, QR codes, and enforcement of Ordinance No. 527’s ₱500 penalty.
+Bobon Toda Conceptual
+
+
+
+
+Franchise Conceptual
+
+
+
+Colorum Conceptual
+
+
+
+
+Commuter Conceptual
+A tricycle operators and drivers association terminal. Operational: The primary data gathering site for this study located in Brgy. Central, Mati City. May 2026 field observations here documented fare inconsistencies between the posted taripa and actual charges.
+Legal authorization to operate a public utility vehicle. Operational: The permit issued by Mati CTMO to tricycle operators. Fair Fare’s QR verification checks franchise validity to distinguish registered units from colorum tricycles.
+A public utility vehicle operating without a legal franchise. Operational: Tricycles in Mati City that lack CTMO-issued franchises and QR codes. These units cannot be verified through Fair Fare and represent a safety risk identified by commuters during interviews.
+A person who travels regularly using public transport. Operational: In this study, locals and tourists in Mati City who use tricycles and access Fair Fare to check fares, verify drivers, and submit feedback.
+
+
+
+
+
+
+
+
+
+
+CHAPTER II 
+REVIEW RELATED LITERATURE 
+2.1 Technical Background
+The process of proposing this application involves utilizing advanced digital tools to ensure the system is efficient, accurate, and easy to use. This study incorporates mapping services, web development platforms and cloud based databases to estimate standard tricycle fares and deliver accessible driver information. Identifying appropriate tools is essential to effectively build and improve the system. For the development of the FairFare progressive web application, the researchers will utilize the following technologies and platforms:
+React.js with Next.js (PWA Development)
+        FairFare will be developed using React.js and with Next.js as a Progressive Web Application. This approach will enable commuters, drivers and CTMO personnel to access the system through a browser URL without requiring APK or app store installation. It will support responsive interfaces, modular component-based development, and maintainable deployment across devices. In this study, React.js with Next.js is considered appropriate because the system is web delivered and ordinance driven while still providing app like capabilities such as installability and offline caching.
+       
+
+
+HyperText Markup Language
+HyperText Markup Language (HTML) is the standard markup language for web pages. It specifies the arrangement of interface elements like text buttons forms and navigation so that browsers can display them correctly to users. Stankovic (2024) wrote that semantic HTML employs meaningful tags that describe the structure and function of web content very clearly are leading to more organized, accessible websites that are easier for browsers and assistive technologies to understand. HTML is used to structure the user interface of FairFare a PWA project including fare calculation display, SOS button, and feedback form. The use of HTML enables efficient organization of the layout of the system, in a manner that is responsive and easily rendered across different devices such as smartphones and desktops, among others.
+Cascading Style Sheets
+Nahar (2025) study entitled “Evolution of CSS Frameworks: From Bootstrap to Utility-First Design” explored the evolution of CSS frameworks through contrasting approaches. It focuses in development speed, customization capabilities, learning curve, performance efficiency, and the effectiveness of responsive design. In connection with this study “FairFare”, the researchers will use CSS to design the overall appearance of the system to make user-friendly and navigatable PWA to the users. Additionally, CSS brings identity, visuals, and overall uniqueness to the system.
+
+
+Node.js
+The study conducted by Karpovich and Gosudarev (2025), investigated the integration of WebAssembly with Node.js to enhance application performance. This study found that Node.js can help support the improvement of advanced computing processes while maintaining the flexibility of JavaScript-based development. For developers of this study entitled “FairFare”, this capability enables the creation of high-performance backend systems capable of handling complex processing tasks, making Node.js suitable for scalable web-based platform. In such, will be integrated in the development of the proposed system, with this, the system will be able to perform efficient data processing, manage multiple user request, and help support the improvement ofs real-time interactions between the passengers and the web application. Nevertheless, the use of this runtime environment which allows the researcher to develop and run JavaScript outside of a server will allow the application to maintain its responsiveness and reliability while also handling features like distance-based fare computation, emergency SOS notifications, and passenger feedback submissions. The overall use of Node.js will be valuable in help support the improvement ofing the objective of this research and provides the system what it needs such as accurately, responsively, and user-friendly web application for a day-to-day transportation.
+Firebase
+Firebase is a cloud-hosted Backend-as-Services (BaaS) platform originally proposed by Firebase, Inc. and later aquired by Google. It offers integrated services such as real-time databases, authentication, cloud storage, hosting, and analytics, simplifying backend operations for web and mobile developers (Saraf et al., 2022). The researchers will use this tool to manage user data, store driver profiles, and handle secure login systems.
+Google Maps and Distance Matrix API
+The Google Maps API is a set of web services offered by Google that enables developers to integrate mapping functionalities into their applications. These include maps, geocoding, directions, and distance matrix calculations. A commonly used potion is the Distance Matrix API, which returns travel distance and estimated durations between multiple points ideal for route-based fare computation and logistics planning (Tsutsui &amp; Ohno, 2020). Researcher of this study entitled “FairFare” APIs from Google Maps to integrate a real-time and interactive map interface and calculate distances and estimated travel times between origin and destination for the development and building of this application.
+QR-Code Scanner
+According to the study Designing an Intelligent QR Code-Based Mobile Application: Vehicle Identification and Authentication System by Nasr et al. (2023), QR code scanners play a significant role in enhancing mobile application functionality by providing a secure, efficient, and user-friendly method for verifying vehicle and driver identities. Their research demonstrated how QR technology can streamline authentication processes, reduce human error, and support the improvement of data accuracy making it a valuable tool in transportation-related systems where trust and transparency are essential. This tool will be essential for this project due to its capability to scan QR Codes that contains driver details which are located from the front and back of the tricycle, making the travel safe and fun for both the local and tourist commuters.
+Vercel
+Vercel is a cloud platform and deployment services for frontend and fullstack web applications (Yozwiak &amp; Azzaoui, 2024)., the researchers will used this deployment platform as it enhances frontend development by offering features like zeroconfiguration deployment, global edge delivery, preview deployments, serverless functions, and observability tools. These capabilities reduce the overhead of configuring build environments and managing servers, in which allows the researchers to focus on application logic and user experience. Industry reports reveal that adopting Vercel can significantly streamline web application development by reducing infrastructure complexity and improving developer productivity. Vercel’s Frontend Cloud automates deployment workflows, help support the improvement ofs serverless functionality, and enhances frontend performance through global edge delivery.
+Figma
+Figma is a cloud-hosted, browser-based design platform launched in 2016 that help support the improvement ofs real-time, cross-platform collaboration and interactive prototyping. Its collaborative nature allows teams to design, review, and iterate together synchronously (Designlab, 2023). A recent usability study, “UI/UX Development Using Figma based on Inclusive Design” (Kimseng et al., 2024), applied Figma for structured user experience analysis. Using the Five Planes Method, the researchers found that Figma-help support the improvement ofed designs significantly support the improvement ofd usability, with an overall satisfaction rate of 98.4% from participants.
+The researchers will use this tool to design the interface both the application and website such as object interactivity, color palettes, elements, and typography.
+2.1 Related Literature
+ Foreign Literature
+ The International Association of Public Transport (UITP, 2023) defines standardized fare computation and real-time driver identification as “foundational to commuter trust” in informal transport. In a Southeast Asian pilot, digital fare displays cut fare disputes by 32% compared to paper taripas (Nasr et al., 2023). Mati City already legislates standard fares through Ordinance 527, which sets barangay rates by fuel bracket. However, May 2026 observations at Bobon Toda showed commuters could not confirm the ₱9.00 legal fare for Madang Public Market to Bilawan 1&amp;2 because printed taripas were missing or defaced. Fair Fare digitizes Ordinance 527’s matrix so passengers verify rates before boarding, applying UITP’s finding locally.
+ Local Literature 
+BSP (2025) mandates the National QR Code Standard through Circular No. 1055, requiring all payment service providers to adopt QR Ph for interoperability. This policy provides the technical backbone for Fair Fare’s QR verification system because it ensures any e-wallet can scan the driver code without platform restrictions. The same BSP report documented Paleng-QR Ph Plus implementation in Bohol’s Dao Public Market and tricycle operations, where acceptance increased when local government units provided awareness campaigns and onboarding assistance for drivers. However, the BSP report noted that payment digitization alone did not resolve fare disputes in tricycles because passengers lacked access to verified fare matrices before scanning. For City of Mati, this shows QR adoption requires two parts: LGU-led driver training and a digital reference for Ordinance 527. Fair Fare integrates both by encoding the ordinance’s fuel brackets and requiring CTMO verification before QR activation. 
+Payumo (2025) documented 56 complaints filed against Pasay tricycle drivers for fare overcharging in the first quarter of 2025, averaging 20 cases monthly. The Pasay Tricycle-Pedicab Franchising and Regulatory Office confirmed these stemmed from “unposted or outdated fare matrices.” May 2026 observations at Bobon Toda in Mati City recorded identical behavior: drivers charged ₱15.00–₱20.00 for routes Ordinance 527 prices at ₱9.00. This confirms Payumo’s findings are not isolated to Metro Manila.
+ 2.2 Related Studies
+ Foreign Studies
+ Rahmanti, A. R., Wardhana, G. J., Larasati, P. D., &amp; Permana, K. E. (2022). Location tracking and fare estimation in public transport: A cloud-based approach for Surabaya City. In Proceedings of the 2022 International Conference on Information Technology Systems and Innovation (ICITSI) (pp. 45-50). IEEE. The authors deployed GPS and Cloud Firestore for Surabaya’s public transport to improve route transparency. Unregulated fares dropped because passengers tracked vehicles in real time. Yet the authors warned that “systems without direct linkage to government-mandated fare matrices still resulted in disputes” when drivers and passengers used different rate sources. Ordinance 527 avoids this by legally defining Mati City fares by barangay, not by GPS distance. Fair Fare therefore hard-codes the ordinance’s three fuel brackets — ₱40.00–49.99/Liter, ₱50.00–59.99/Liter, ₱60.00 and above — so all users see the same LGU-approved rate. 
+Local Studies 
+Rivas (2023) studied Paleng-QR Ph Plus in Philippine markets and tricycles. QR adoption for payment rose, but “transparency increased only when both payment and fare reference were digital.” Drivers continued overcharging when passengers could not check the LGU rate before scanning. This explains the gap in Mati: QR payment exists, but no QR verification of Ordinance 527. Fair Fare closes it by showing the legal fare first, then the driver’s QR. 
+Rosete (2023) found Cagayan de Oro tricycle drivers “shun digital payment” because “passengers could not confirm if digital charges aligned with posted taripas.” Drivers feared false overcharging claims when commuters had no accessible fare matrix. This informs Fair Fare’s offline-first design. The fare calculator caches Ordinance 527, and the driver QR displays franchise data before payment, preventing the mistrust Rosete observed. 
+Palma et al. (2025) tested electronic fare meters in Cabanatuan City tricycles and found them “economically unsuitable.” LGUs could not update meters when fuel prices shifted between brackets, so meters showed illegal fares. Drivers also rejected hardware cost and maintenance. Mati City faces the same fuel-based ordinance structure. Fair Fare avoids hardware by using CTMO-admin updates for Ordinance 527’s brackets, keeping costs zero for drivers while staying legal. 
+2.3 Synthesis
+ The reviewed literature and studies reveal three consistent gaps in tricycle fare regulation that Fair Fare addresses. First, UITP (2023) and Nasr et al. (2023) established that standardized fare computation is foundational to commuter trust, yet May 2026 observations at Bobon Toda confirmed Mati City commuters could not verify the ₱9.00 legal fare from Madang Public Market to Bilawan 1&amp;2 because printed taripas were missing. This shows legislation alone, such as Ordinance 527, fails without accessible fare references, as Payumo (2025) documented nationwide. Second, while BSP (2025) and Rivas (2023) proved QR systems like Paleng-QR Ph Plus increase digital payment adoption, Rosete (2023) found Cagayan de Oro drivers rejected QR payments because passengers could not confirm if digital charges matched posted rates. Fair Fare resolves this by displaying Ordinance 527’s legal fare before the driver QR is scanned, giving both parties the same LGU-approved reference. Third, Rahmanti et al. (2022) warned that cloud-based fare systems without government fare matrices still cause disputes, and Palma et al. (2025) demonstrated that electronic meters become illegal when LGUs cannot update them for fuel bracket changes. Mati City uses the same fuel-based structure under Ordinance 527. Fair Fare therefore hard-codes the three fuel brackets — ₱40.00–49.99/Liter, ₱50.00–59.99/Liter, ₱60.00 and above — with CTMO-admin updates instead of hardware, ensuring legal compliance at zero cost to drivers. Collectively, the literature shows fare transparency requires three elements: a digitized legal matrix, pre-ride verification, and LGU-controlled updates. Fair Fare integrates all three, providing the City Transportation and Management Office auditable records to enforce the ₱500 penalty for non-posting of fares.
+2.4 Related Systems 
+          Existing transport platforms demonstrate features relevant to fare transparency and accountability but are not designed for City of Mati tricycle operations under Ordinance 527. Grab, Angkas, and JoyRide use GPS-based fare computation, driver identity display, and passenger ratings to reduce disputes in cars and motorcycles (Grab Philippines, 2024). These systems require continuous internet connectivity, platform commissions, and distance-based pricing that conflicts with Ordinance 527’s fixed barangay rates by fuel bracket. Maxim applies similar GPS metering unsuitable for LGU-mandated fares. Commute Davao, a local web-based tool, provides jeepney route maps and fare references for Davao City commuters. It shows that digital fare guides can operate without meters, but it does not cover tricycles or integrate driver verification. None of these systems encode Ordinance 527’s three fuel brackets — ₱40.00–49.99/Liter, ₱50.00–59.99/Liter, ₱60.00 and above — nor do they function offline for areas with poor connectivity like some Mati barangays. 
+Fair Fare will adapt three proven components from these systems: pre-ride fare display, driver profile with franchise number, and passenger feedback. Unlike existing platforms, Fair Fare will hard-code Ordinance 527 instead of calculating distance fares, operate as a zero-cost Progressive Web App without commissions, and cache rates for offline use. This localizes national ride-hailing practices to tricycle regulation under the City Transportation and Management Office.
+2.4.1 Grab – Taxi and Food Delivery 
+          Grab has emerged as Southeast Asia’s leading “super app,” consolidating transportation, logistics, and financial services into a single platform. According to Chai (2020), its success lies in providing users with real-time booking, GPS tracking, fare transparency, and seamless payment options, all tailored to hyperlocal markets. Grab Philippines (2024) further highlights how the app integrates services beyond transport such as food and grocery delivery while ensuring that drivers and customers benefit from a unified system of trust and accountability. As for the development of FairFare PWA, Grab serves as an important inspiration in leveraging digital technologies to enhance commuter convenience and strengthen user confidence in public transport systems. 
+          One of Grab’s most influential contributions is its fare estimation feature, which help support the improvement ofs transparency by calculating ride costs before the journey begins. This is directly relevant to FairFare’s objective 1 of providing an accurate, ordinance-based fare matrix for tricycles in City of Mati. By adapting a simplified version of this model, FairFare can assure both passengers and drivers that fares are standardized and aligned with the city’s approved tricycle fare matrix. Unlike Grab, however, FairFare is not designed to process digital payments, making it a more lightweight but equally important tool for ensuring fairness in local transport without complicating operations with financial transactions. 
+          Another transferable function is Grab’s driver feedback system, which allows passengers to rate rides and share experiences. FairFare incorporates a feedback mechanism that can promote accountability among tricycle drivers and encourage service support the improvement ofments over time. Feedback can also serve as valuable data for transport cooperatives and local government units (LGUs) to monitor service quality, identify issues such as overcharging or unsafe driving, and implement targeted training or interventions. In this way, FairFare’s feedback system becomes a bridge between commuters, drivers, and policymakers it reinforces trust across all stakeholders. 
+          Grab’s real-time GPS tracking and booking features also offer lessons, even if not fully replicable in the context of tricycle transport in Mati. While FairFare does not aim to replicate Grab’s on-demand booking, its SOS function can draw inspiration from GPS-enabled safety alerts. By linking SOS to location sharing, passengers in distress can send their real-time position to authorities or trusted contacts. This integration not only enhances commuter safety but also aligns with the city’s broader public safety initiatives. Thus, while FairFare’s scope is narrower than Grab’s, selected functions can still be adapted meaningfully to local conditions. 
+          Furthermore, Grab’s multi-service ecosystem demonstrates how technology can transform transportation through transparency, accountability, and safety features. FairFare’s development, fare accuracy will display by following the City of Mati’s tariff, driver verification, passenger feedback, and GPS-enabled safety functions. Unlike Grab, FairFare is tailored specifically for City of Mati’s tricycle transport sector, offering a focused and cost-effective tool for modernization. By learning from Grab’s success while adapting its functions to a smaller-scale, non-payment context, FairFare can introduce innovation that is accessible, culturally relevant, and aligned with the needs of both drivers and commuters in Mati.  
+
+Figure 2.1 Related App Feature using Grab App for transportation (Kingkay, 2023).  
+2.4.2 Angkas: Affordable Moto Taxi 
+          Angkas, launched in 2016 by DBDOYC Inc., has become the leading motorcycle ride-hailing and delivery platform in the Philippines. Designed to address the growing demand for fast, affordable, and flexible transportation in congested urban centers. Angkas carved a niche by focusing specifically on motorcycles. Its founders, Angeline Tham and George Royeca, envisioned the platform not just as a business but also as a transport solution that could bridge mobility gaps in areas underserved by traditional public transport. Over the years, Angkas has successfully expanded operations across Metro Manila and other urban hubs, positioning itself as a trusted name in mobility innovation. 
+          The success of Angkas rests on its combination of commuter-friendly features and strong safety measures. Its real-time booking and GPS tracking systems allow commuters to plan trips more efficiently while providing reassurance about driver identity and location. Equally important is fare transparency, which help support the improvement ofs that passengers know the cost before the ride begins, reducing disputes between riders and commuters. The in-app feedback system and driver ratings add another layer of accountability, promoting better service and ensuring that only well-reviewed drivers continue to operate. These features collectively demonstrate how technology can build trust between transport providers and commuters. 
+          Angkas’ commitment to safety sets it apart from many other transport platforms. With a 99.997% safety record as of early 2025 (DT, 2025), the company has shown that technology, combined with structured training and compliance with government standards, can minimize risks even in high-traffic environments. 
+Angkas’ rigorous safety training programs and partnerships with agencies such as 
+the “Department of Transportation” or (DOTr) and the “Land Transportation Franchising and Regulatory Board” or (LTFRB) demonstrate how private sector innovation can align with public sector regulation. This emphasis on safety and regulation provides lessons for the development of FairFare, which similarly aim to balance innovation with commuter protection and trust. 
+          Angkas offers several insights into designing a commuter-oriented transport system. On the other hand, FairFare does not operate as a ride-hailing app, it can adopt Angkas’ approach to fare transparency, driver verification, and feedback mechanisms. Just like Angkas empowers commuters with driver profiles and ratings, FairFare can strengthen passenger trust in tricycle drivers by integrating driver information into QR codes and enabling passengers to give feedback on their ride experience. Likewise, Angkas’ commitment to safety resonates with FairFare’s emergency SOS function, which could serve as a digital safeguard for tricycle passengers in Mati City. 
+          In conclusion, Angkas illustrates how a specialized transport platform can thrive by addressing affordability, transparency, and safety simultaneously. Its reputation for reliability and its willingness to engage regulators show that modernization in Philippine transport is achievable when technology is aligned with both commuter needs and government frameworks. Angkas serves as a model of how localized solutions whether for motorcycles or tricycles can be enhanced through digital tools that prioritize transparency, accountability, and commuter safety. By drawing lessons from Angkas, FairFare can strengthen its potential as a localized transport innovation that is both practical and trusted. 
+ 
+ 
+
+Figure 2.2 Key Features of Angkas, only available in Manila (Den C, 2023). 
+2.4.3 Google Maps 
+          Google Maps has become one of the most essential digital platforms for mobility and transportation worldwide. As a geospatial service, it integrates powerful tools such as route planning, distance calculation, real-time traffic updates, and geolocation services, which have been adopted by both commuters and transport providers alike. Its widespread usage across different modes of transport, including private vehicles, taxis, ride-hailing services, and logistics, reflects its role as a foundation for many modern mobility solutions. By providing accurate mapping and navigation help support the improvement of, Google Maps has redefined how people move through urban and semi-urban areas, making travel more efficient and 
+reliable. 
+          Research highlights the importance of Google Maps’ Application Programming Interfaces (APIs), which extend its capabilities into transport systems and third-party apps. According to Rahmanti et al. (2022), the use of Maps, Directions, and Geocoding APIs has transformed transportation platforms by enabling features such as real-time vehicle tracking, optimized routing, and dynamic fare estimation. These integrations not only enhance commuter convenience but also support the improvement of operational efficiency for service providers. For example, ride-hailing apps like Grab and Angkas rely heavily on Google Maps APIs to match drivers and riders, calculate estimated travel times, and provide fare transparency. 
+The same technologies are directly applicable to localized transport systems such as tricycles in Mati City. For Fair Fare, adopting Google Maps APIs allows the app to accurately display the predefined barangay fares with the city’s official fare matrix. It also provides tricycle drivers with an efficient navigation tool to avoid unnecessary detours, while helping passengers help support the improvement of that their routes are legitimate and cost-efficient. This is particularly useful in areas where informal fare negotiations sometimes lead to disputes or inconsistencies. By automating fare computation through Google Maps integration, Fair Fare promotes both transparency and trust in local commuting. 
+          Another key benefit of Google Maps integration is its adaptability to semiurban transport contexts like Mati City. While major ride-hailing platforms operate mostly in highly urbanized environments, Fair Fare seeks to address the unique challenges of smaller cities with proposing transport systems. In such settings, reliable geolocation tools help bridge gaps where official transport infrastructure or signage may be lacking. Additionally, the ability to integrate real-time location with Fair Fare’s emergency SOS function can enhance passenger safety, ensuring that precise coordinates are immediately available in times of distress. 
+          Google Maps provides more than just navigation it offers a technological backbone that enhances the credibility, efficiency, and safety of transport applications. By leveraging its APIs, Fair Fare can help support the improvement of accurate distance-based fare display, support the improvement of driver navigation, and strengthen safety mechanisms. This integration aligns the project with global best practices in transport technology while tailoring its functions to the realities of tricycle operations in Mati City. Ultimately, the adoption of Google Maps APIs positions Fair Fare as a smart, location-based solution and reliable system that is capable of modernizing local transportation without requiring large-scale infrastructural changes. 
+
+ 
+
+ 
+Figure 2.3 Google Map related features for the development of this application 
+(Google Maps, 2025). 
+2.3.4 JoyRide: Book Moto Taxi and Car 
+          JoyRide has carved a niche in the Philippine mobility market as a locally proposed super app offering motorcycle taxis, car-hailing options, delivery, and more. It operates in Metro Manila, Cebu, and other major cities, appealing to commuters seeking affordable and trustworthy alternatives to larger platforms (Cariaso, 2024). 
+          One of JoyRide’s standout features is its strict no-surge pricing policy. The platform consistently calculates fares based on the most efficient routes, avoiding unpredictable surges during high-demand periods (INQUIRER.net, 2025). This approach to transparent pricing thoughtfully aligns with Fair Fare’s goal of providing tricycle commuters in Mati City with a fair, standardized, distance-based fare minimizing overcharging and dispute risks. 
+          Safety and service quality are central to JoyRide’s brand image. Commuters frequently praise JoyRide riders for their professionalism, respectful demeanor, and adherence to traffic rules a reputation that's fostering greater trust in the platform (BMPlus, 2025). Meanwhile Fair Fare system incorporates driver identity verification, solid emergency SOS system, and feedback system to give commuters an assurance and oversight to whom they take a ride with and the fare accuracy to avoid overpricing, it is similar to JoyRide but different in many ways, for example Fair Fare SOS function and JoyRide Emergency feature differ to each other. While the emergency feature of joyride lets you call the rider for emergencies, Fair Fare on the other hand’s SOS function is an emergency function that will send help to the commuter’s family, close friends, and even to the local police station if the commuter is in danger. 
+          JoyRide’s operations have also earned the attention of regulators. As one of only three motorcycle taxi platforms included in the government’s pilot program alongside Angkas and Move It, JoyRide remains a recognized part of the formal mobility ecosystem in the Philippines (Cariaso, 2024). Fair Fare is intended to function within a formal, LGU approved framework in Mati City to help support the improvement of compliance and legitimacy. 
+
+Figure 2.4 JoyRide in-app features that relates to the system (Den C, 2024). 
+2.3.5 Maxim: Bike Taxi, Car and Auto 
+          Maxim is an international ride-hailing platform, originally from Russia but operational in multiple Philippine cities since around 2020. It offers bike taxis (MotoTaxi), traditional taxis, private car services, delivery, and even cargo transport under one app interface (Philstar, 2024). Its MotoTaxi service includes professional riders trained in Maxim’s own training centers, and rides start from approximately ₱50 in Metro Manila. Recognized with 
+TNC licenses and vehicle permits, Maxim operates in cities like Manila, Cebu, Davao, Bacolod, Butuan, Cagayan de Oro, and more (Mindanao Daily News, 2025). Users benefit from upfront fare quotes based on distance and route, minimizing unknown costs and fare disputes (Sunstar, 2024). The app also includes safety measures like in-app SOS buttons and insurance coverage for both driver and rider especially for MotoTaxi rides. 
+         While Maxim offers multi-modal ride options, insurance, and SOS features, the system is intended specifically for the local context of tricycle transport in Mati City, focusing on improving fare computation, safety, and passenger engagement without involving financial payments. Unlike Maxim which is broader and often generalized across mass markets Fair Fare system is grounded in local fare regulations (LGU-approved matrices), embedded safety through QR-linked identity verification, emergency SOS systems, and structured passenger feedback mechanisms aligned with local transport governance. Fair Fare’s localized, non-payment model help support the improvement ofs inclusivity, transparency, and tailored safety bridging technological innovation with local regulation and commuter trust. 
+          This system shares a number of functional similarities with the Maxim app. Both platforms incorporate distance-based fare transparency, aiming to reduce fare disputes through upfront computation (Sunstar 2024). The inclusion of an SOS feature is found in both systems, enhancing commuter safety in real-time (Admin, 2024). Additionally, Maxim’s practice of training riders and offering insurance mirrors Fair Fare’s intent to support the improvement of ride reliability and safety for tricycle users. The application embeds driver identity verification and a feedback loop to continually maintain service quality and accountability. Where Maxim casts a broad net across diverse transport modes and cities, Fair Fare is deliberately focused on tricycle transportation in a specific city. It does not handle fare collection but instead help support the improvement ofs fare accuracy, accountability, and safety within a regulatory framework. The use of QR codes to quickly access driver details and verify fares, coupled with emergency and passenger feedback functions, creates a uniquely localized responsive system. By embedding the existing fare matrix and aligning with the city’s transport association “Tarifa” and LGU, Fair Fare balances modernization with socioeconomic realities delivering an inclusive, low-cost, and context-sensitive approach to transport innovation. 
+          This project stands out in academic and public infrastructure discourse by demonstrating how targeted digital tools can enhance micro-mobility in regional cities. By aligning technological innovation like QR-based verification, ordinance fare retrieval, and feedback loops with regulatory approval and driver livelihoods, Fair Fare offers a replicable model for semi-urban mobility systems. It addresses trust, safety, and fairness without necessitating high-cost investments or excluding informal operators. This local-first, stakeholder-sensitive makes both design practical and highly relevant to policymakers, researchers, and urban transport planners. 
+
+
+Figure 2.5 Maxim app vehicle fare feature (Paul, 2024). 
+
+2.3.6 Commute Davao
+Commute Davao is a local mobile application that digitally maps the routes of jeepneys in Davao City. It gives commuters direction from their source to destination, approximate distances, and even a visualized path. The app can be downloaded from the Google Play Store and the developer's site. It seems to be handy for riders who are in urgent need of the city's informal paratransit network access and are help support the improvement ofed by more than 50 routes. This feature fills the void of the daily commuters and visitors of the city who have to depend on the locals for information or go through the process of trial and error in riding jeepneys.
+ Different attempts are seen all over the Philippines, leading to the emergence of mobile solutions that guide the users in the jeepney/PUV systems and fare matrices, which is a pattern. As the examples, there are academic and prototype projects like the "E Jeep" route and fare app and recently commuter apps such as "Routie" that were created to offer the most efficient routes, the length of the trip estimations, GPS assisted origin/destination selection, and fare calculation fitted to the local public utility vehicle rules. These researches and prototypes reveal the developers' common decisions for their design (mobile first interface, GPS integration, route/fare databases) and show the practical issues in which developers have to keep the route and fare data up to date and affect the live vehicle/location feeds when they integrate. Such previous work can be considered as both sources of methodological models and as cautionary lessons which are beneficial in the assessment of the strengths and the limitations of Commute Davao (Canillas et.al, 2025).
+ Comprehending the function of Commute Davao also means connecting this with the transport modernization and policy that are being carried out in Davao City and the Philippines: the municipal transport roadmaps and the national modernization projects are the formalization of the route networks, the support the improvement ofment of the information systems, and the transition to the integrated bus based or modernized jeepney services these are the changes that not only can change travel patterns but also the technical requirements of the commuter apps. A study based on the intentions of the passengers and the quality of the service for the modern jeepneys therefore, revealing how changes in vehicle types, service reliability, and digital information (like mobile trip planners) affect commuter behavior and the use of apps. So, the reviews of the Commute Davao should acknowledge not only its direct usability for the jeepney riders but also its capacity to adapt to the public transport framework that is changing in the city (ADB, 2023).
+ The authors of the paper found that Commute Davao acts as a handy guide for the people who travel by jeep and provides listings of jeepney routes along with approximate distance paths within Davao City. Essentially, the program is to lead the passengers in the selection of routes and give them an idea of the travel distance between origin and destination points. Nevertheless, the researchers upon working on the fair fare system came to the realization that the mere knowledge of the route is not sufficient to bring about transparency, safety, and service accountability to the commuters. Accordingly, this system grows the notion of route guidance by the inclusion of fare accuracy via a ordinance-based fare matrix thus, making sure that riders are the ones who know the exact sum of money that they are to give instead of simply getting approximations or the driver's discretion.
+Moreover, several features that are necessary for enhancing the experience and safety of the commuters are missing from the Commute Davao according to this research. However, this system, in which the emergency SOS feature is not available in Commute Davao for situations that require it, neither does it provide a passenger feedback mechanism through which passengers can report their concerns, rate their experiences, or communicate issues to transport operators and local authorities. In addition to that, the Fair Fare system is compatible with both mobile and web platforms, thus, accessing it will be easier for more people as well as the administrative monitoring will be more convenient, whereas Commute Davao is only for mobile use and mainly focuses on route display. These disparities have brought out how the design of this study is not only to provide information to the commuters but also to give them the power through transparency, help support the improvement of for their safety, and participatory feedback which fills the gaps that current applications like Commute Davao do not cover.
+38608002032000342455520320003596651045100
+
+
+
+
+
+
+
+Figure 2.6 Commute Davao’s mobile version (NeilFX, 2023).
+
+
+
+center39814500
+
+
+
+
+
+
+
+
+
+
+
+Figure 2.7 Commute Davao’s Web version (CommuteDavao, n.d).
+
+
+
+Table 2.1 Comparison Table for Related Systems vs FairFare System
+System
+Key Features
+Similarities with Fair Fare
+Differences and What Makes Fair Fare Greater
+Grab
+Ride-hailing, delivery services, GPS tracking, fare estimation, feedback system, digital payments
+Both emphasize fare transparency and passenger feedback
+Grab focuses on multi-service and cashless payments, while Fair Fare is localized for tricycles in Mati and avoids complex payment processing
+Angkas
+MotoTaxi services, real-time booking, GPS, strict safety training, fare transparency, driver ratings
+Both promote safety, driver identity verification, and commuter feedback
+Angkas specializes in motorcycles in urban areas while Fair Fare focuses on distance-based fares for tricycles and integrates QR identity and SOS
+JoyRide
+Car &amp; MotoTaxi services, delivery, no-surge pricing, government-approved operations, emergency feature
+Both share goals of fare fairness, commuter safety, and passenger trust
+JoyRide’s emergency function is limited to rider contact then Fair Fare’s SOS connects to family, friends, and police, giving broader safety coverage
+Maxim
+Multi-modal (bike, car, cargo), upfront fare computation, rider training, in-app SOS, insurance
+Similar in fare transparency, SOS safety features, and focus on commuter trust
+Maxim covers broad transport modes nationwide Fair Fare is tailored to Mati tricycles, embedding LGU fare matrix and QR-based driver verification
+Google Maps
+Route planning, distance calculation, real-time navigation, APIs for transport apps
+Both use route-based fare reference  to calculate fares
+Google Maps is a help support the improvement of tool, while Fair Fare integrates it with QR, SOS, and feedback functions for a full commuter system
+Commute Davao
+Jeepney route directory, displays available routes between origin and destination, shows distance (km) for travel paths, Map-based route visualization, Focused on Davao City public transportation.
+
+Both assist commuters in navigating public transportation, uses location-based mapping, calculates or consider travel distance in commuting, and aim to support the improvement of convenience in public travel
+Fair Fare is greater than Commute Davao because, while Commute Davao only provides route information for Davao City, Fair Fare not only computes accurate distance-based fares but also includes Emergency SOS and Passenger Feedback features specifically designed to support the improvement of safety, transparency, and service quality for commuters in City of Mati.
+ 
+          The Table 2.1 above shows that Fair Fare incorporates proven features from established transport platforms such as the fare transparency mechanisms of Grab, the safety-focused practices of Angkas, the commuter trust strategies of JoyRide, the upfront fare computation model of Maxim, and the geospatial efficiency offered by Google Maps. These integrations demonstrate the system’s ability to adopt best practices from existing applications while refining them to suit the specific needs of its intended users. 
+          What distinguishes this system is its strong emphasis on localization. Whereas most existing platforms are urban-centered, profit-oriented, and designed for large-scale transport modes such as motorcycles, cars, or multi-modal services, Fair Fare addresses an underserved but socially significant sector: tricycle commuters in Mati City. Its integration of an LGU-approved fare matrix help support the improvement ofs compliance with local regulatory standards and reduces arbitrary pricing practices. Furthermore, the incorporation of QR code-based driver verification and a structured passenger feedback mechanism enhances accountability, promotes transparency, and fosters greater trust between drivers and commuters. 
+          Most notably, the system’s emergency SOS feature extends beyond conventional industry functions by enabling direct communication with family members, local authorities, and emergency responders. This holistic safety mechanism positions Fair Fare as more than just a tool. it is also a comprehensive commuter protection system tailored to the realities of tricycle mobility in a semi-urban Philippine context. 
+2.5 Synthesis 
+The gathered technical background and related systems affirm the need for a localized, transparent, and technology-driven transportation solution tailored to the realities of tricycle operations in the City of Mati. Existing transport platforms such as Grab, Angkas, JoyRide, Maxim, and Commute Davao demonstrate the effectiveness of digital fare computation, safety features, and user accountability; however, these systems are primarily designed for large-scale, app-based transport services and often lack adaptability to small-scale, community-based transport modes such as tricycles.
+Studies and related systems help support the improvement of the integration of fare transparency, safety mechanisms, and passenger feedback features through modern mobile and web technologies to support the improvement of commuter trust and service quality. Progressive web application (PWA) technologies provide a practical foundation for proposing a lightweight, cross-platform system that help support the improvement ofs accessibility, offline functionality, and ease of adoption for both drivers and passengers in semi-urban areas.
+By synthesizing insights from existing transport applications and related literature, the proposed system, FairFare, emerges as a relevant and timely solution. It does not aim to replicate national ride-hailing platforms but rather adapts their most effective practices into a commuter-friendly and locally governed system. Through its accurate ordinance-based fare matrix, emergency SOS feature, and passenger feedback module aligned with local tariff regulations, FairFare serves not only as a tool for fair fare computation but also as a model for inclusive and sustainable transport modernization that is socially acceptable, economically viable, and scalable to other second-tier cities in the Philippines.
+ 
+ 
+ 
+ 
+ 
+ 
+
+
+
+ 
+ 
+
+CHAPTER III 
+METHODOLOGY 
+3.1 Software Development Methodology 
+          The proposed system will use the Agile Software Development Life Cycle (Agile SDLC) (Cherukuri et al., 2024). Agile was selected for Fair Fare because it structures work in short sprints that produce testable modules. This fits mobile features such as QR scanning, fare estimation using Ordinance 527 brackets, and passenger feedback that require repeated testing with tricycle drivers and commuters in City of Mati. 
+Agile divides the project into sprints. Each sprint delivers one functional module for evaluation by the City Transportation and Management Office and Bobon Toda drivers before the next module begins. This ensures each component — QR verification, fare calculator, feedback system — works independently and meets Ordinance 527 requirements. The phases adapted for Fair Fare are: planning, design, development, testing, deployment, and review.
+center-15367000
+
+
+
+
+Figure 3.1 Agile Methodology Cycle (Inikaf, 2025). 
+            In the planning stage, the research team will identify requirements from the City Transportation and Management Office, Bobon Toda drivers, and commuters. Application features will be defined based on Ordinance 527: fare estimation using three fuel brackets, QR code verification of driver franchise, feedback module for complaints, and SOS alerts. Project objectives will set the fare calculator, QR scanner, and CTMO admin panel as core deliverables. 
+During the design phase, user interfaces will be created in Figma. Screens for route selection, QR scanning, fare display following Ordinance 527, complaint form, and SOS alerts will be built. The design will use large buttons and Tagalog/Cebuano labels for tricycle drivers and commuters in Mati City. 
+Development will use Next.js, React.js, and Typescript for the for the frontend and application layer, with Firebase as the backend service for authentication, database operations, and real time data handling. Each sprint will deliver one major module: Sprint 1 for ordinance based fare estimation, Sprint 2 for QR code scanning and driver verification, Sprint 3 for ride history and complaint/commendation workflows, and Sprint 4 for SOS and administrative reporting features. Coding, integration, and sprint-level testing will be completed before proceeding to the next module to ensure that each component is functional, consistent with Ordinance No. 527, and ready for iterative evaluation by stakeholders.
+In the testing phase, unit tests and integration tests will run after each sprint. QR scanning, fare calculation against Ordinance 527 rates, and Firebase data retrieval will be checked. Test cases will use actual routes from Madang Public Market to Bilawan 1&amp;2 at ₱9.00 to verify output matches the legal fare. 
+For deployment, the system will be tested in Mati City with selected drivers from Bobon Toda and commuters. The CTMO will review QR verification and complaint reports. Feedback on fare accuracy, QR scan speed, and SOS response will be recorded for revisions. 
+In the maintenance phase, the team will fix bugs and update Ordinance 527 brackets when fuel prices change. Feedback from the CTMO and drivers will guide updates. The system will receive scheduled updates to keep fare data legal and functional.
+3.2 Local and Duration of the Study
+The study will be conducted in City of Mati, Davao Oriental. Tricycles are the main public transport in the city and operate under Ordinance 527. The ordinance sets tricycle fares by barangay using three fuel brackets: ₱40.00–49.99/Liter, ₱50.00–59.99/Liter, and ₱60.00 and above. Because Ordinance 527 governs local fares, Mati City is the site for developing and testing Fair Fare. 
+Three groups will participate in the study. First, commuters who ride tricycles, including locals and tourists. Second, tricycle drivers with legal franchises from the City Transportation and Management Office. Bobon Toda will be the target terminal for driver respondents because it covers routes with frequent fare disputes. Third, CTMO personnel who enforce Ordinance 527 and issue franchise numbers. CTMO staff will check if Fair Fare’s fare calculator matches the official matrix. 
+Data gathering will take three weeks. Week 1: The researchers will ride tricycles and ask passengers about fare amounts paid, disputes experienced, and safety concerns. Passengers will be selected per ride. Week 2: The researchers will interview Bobon Toda drivers at the terminal. Questions will cover actual fares charged, use of printed taripa, and knowledge of Ordinance 527 penalties. Field observation will record if drivers post fare matrices and if they charge the legal ₱9.00 from Madang Public Market to Bilawan 1&amp;2. Week 3: The researchers will meet CTMO staff to secure the current Ordinance 527 fare matrix and list of franchise numbers. The ₱500 penalty for non-posting of taripa will be reviewed. The three-week period will provide data from commuters, drivers, and CTMO needed to build Fair Fare. The schedule fits the capstone timeline. Interview results and the Ordinance 527 matrix will be used for the fare calculator, QR verification, and complaint module.
+3.3 Data Processing 
+Fair Fare will use primary and secondary data. Primary data will come from interviews with Bobon Toda drivers, commuters, and CTMO staff in City of Mati. Driver data includes franchise number, name, and route under Ordinance 527. Commuter data includes common routes, fares paid, and complaint types. CTMO data includes the official fare matrix for three fuel brackets: ₱40.00–49.99/Liter, ₱50.00–59.99/Liter, and ₱60.00 and above, plus the ₱500 penalty for non-posting of taripa. 
+Secondary data will come from Ordinance 527, CTMO franchise records, and BSP Circular No. 1055 on QR Ph standards. The Ordinance 527 matrix will be encoded into the fare calculator. Franchise numbers will be stored in Firebase for QR verification. BSP QR Ph specifications will set the QR format for driver profiles. 
+Data processing will have three steps. First, encoding: CTMO staff will input Ordinance 527 fares and franchise numbers into the admin panel because fare brackets updates are performed manually by CTMO personnel, the study includes an administrative onboarding procedure to ensure consistent and accurate dashboard use. Second, validation: The system will check if a fare computed from barangay origin to destination matches the Ordinance 527 rate. For Madang Public Market to Bilawan 1&amp;2, the output must be ₱9.00 under the ₱40.00–49.99/Liter bracket. Third, storage: Driver profiles, ride history, and complaints will be saved in Firebase. Passenger feedback will be tagged by franchise number for CTMO review. All data will be used only for fare calculation, driver verification, and complaint recording. No payment data will be collected or stored because fare bracket updates as performed manually by CTMO personnel, the study includes an administrative onboarding procedure to ensure consistent and accurate dashboard use.
+Primary Data
+Primary data will be collected from four sources in City of Mati. First, commuters will answer interview questions about actual fares paid, fare disputes, and safety concerns during tricycle rides. Test routes will include Madang Public Market to Bilawan 1&amp;2 to check if drivers charge the legal ₱9.00 under Ordinance 527. Second, Bobon Toda drivers will be interviewed at the terminal about fares charged, use of printed taripa, common disputes with passengers, and willingness to use QR code verification for franchise numbers. Third, City Transportation and Management Office staff will provide the current Ordinance 527 fare matrix, list of legal franchise numbers, and records of fare complaints filed by commuters. Fourth, pickup and drop-off points will be recorded during field observation at Madang Public Market, Baywalk, and Bobon Toda terminal to map common routes. Pilot testing with selected drivers and commuters will collect feedback on fare calculator accuracy, QR scan speed, and SOS alert function..
+Secondary Data
+Secondary data will come from three sources in City of Mati. First, Ordinance 527 from the City Transportation and Management Office will provide the official fare matrix. The matrix sets tricycle fares by barangay using three fuel brackets: ₱40.00–49.99/Liter, ₱50.00–59.99/Liter, and ₱60.00 and above. The ₱9.00 rate from Madang Public Market to Bilawan 1&amp;2 under the ₱40.00–49.99/Liter bracket will be encoded into the fare calculator. Second, the CTMO tricycle franchise registry will provide driver names, franchise numbers, and routes for QR code verification. Third, BSP Circular No. 1055 on QR Ph standards will set the QR format for driver profiles. The ₱500 penalty under Ordinance 527 for non-posting of taripa will also be referenced for the complaint module.
+3.3.1 Administrative Onboarding and Capacity Building (CTMO Staff)
+Since fuel price brackets and selected fare matrix parameters are updated manually by CTMO personnel, the project includes an administrative onboarding process to ensure reliable system use and data quality.
+Participants CTMO designated administrative users who authorized to manage fare related settings and review system reports.
+Training Delivery A structured orientation will be conducted before deployment, covering:
+Dashboard navigation and account access
+Updating fuel price brackets and validating ordinance aligned fare values 
+Reviewing complaint/commendation records and report summaries 
+Handling common user support concerns and basic troubleshooting 
+Training Materials The researchers will provide:
+A quick start user guide (step by step with screenshots)
+A standard operating procedure for fuel bracket updates
+A checklist for daily/weekly administrative tasks
+Hands on Validation CTMO staff will perform supervised practice tasks in a test environment, including: 
+Creating a sample fuel bracket update
+Verifying computed fare output against Ordinance No. 527
+Generating and interpreting a basic administrative report
+
+Operational Controls To reduce encoding errors and ensure accountability:
+Role based access will restrict administrative functions
+Critical updates will require confirmation prompts 
+System logs will record who made updates and when 
+Post Training Support During initial rollout, the researchers will provide a monitoring period for clarifications, minor refinements, and process adjustments based on CTMO feedback.
+
+3.4 Processing Workflow
+Fair Fare will process data in five steps. First, route selection: The commuter will select origin and destination barangays from a list based on Ordinance 527. The system will not use GPS distance or Google Maps API because Ordinance 527 sets fixed fares by barangay regardless of meters traveled. Second, fare display: The system will retrieve the legal fare from the encoded Ordinance 527 matrix. For Madang Public Market to Bilawan 1&amp;2, the system will display ₱9.00 under the ₱40.00–49.99/Liter fuel bracket. The CTMO fuel bracket will be set by the admin panel. Third, QR verification: The passenger will scan the driver’s QR code. The system will retrieve the franchise number, driver name, and route from Firebase and check if the franchise is listed in the CTMO registry. Fourth, complaint recording: The passenger will select a complaint type for overcharging, no taripa posted, or unsafe driving. The complaint will be saved with the franchise number and timestamp for CTMO review. Fifth, data storage: All rides and complaints will be stored in Firebase with barangay origin, destination, fare charged, and franchise number. CTMO staff can view records in the admin dashboard to monitor Ordinance 527 compliance and the ₱500 penalty for non-posting of taripa. 
+3.5 Model Selection
+The study will not implement machine learning or artificial intelligence models. Fair Fare will use a rule-based model that follows Ordinance 527 of City of Mati. Ordinance 527 sets tricycle fares by barangay using three fuel brackets and does not allow fare computation by meters or kilometers traveled. 
+For fare calculation, the model will use exact values from the CTMO fare matrix. The CTMO admin will select the current fuel bracket: ₱40.00–49.99/Liter, ₱50.00–59.99/Liter, or ₱60.00 and above. The model will match the origin barangay and destination barangay selected by the commuter to the matrix and display the legal fare. For Madang Public Market to Bilawan 1&amp;2, the model will display ₱9.00 under the ₱40.00–49.99/Liter bracket. No Google Maps API, GPS, distance formula, or linear computation will be used because Ordinance 527 prohibits fare calculation by distance. 
+For driver verification, the model will assign one QR code per driver with a CTMO franchise. The QR code will store the franchise number and route in text format following BSP Circular No. 1055 QR Ph standards. When scanned, the model will retrieve the driver name, franchise number, and route from Firebase and verify if the franchise exists in the CTMO registry. License number and vehicle registration will not be shown to passengers to protect driver privacy. 
+Firebase will store driver profiles, franchise numbers, ride records, and complaints. CTMO staff will use the admin dashboard to update Ordinance 527 fare brackets and review complaints for overcharging or non-posting of taripa under the ₱500 penalty provision. 
+For the SOS function, the model will use the barangay location selected from the Ordinance 527 list. When activated, the model will send the franchise number, driver name, and selected barangay to CTMO and emergency contacts. GPS coordinates will not be used for fare or location to comply with Ordinance 527.
+
+
+
+3.6 Wireframe
+             The figures below will show the mock-up design for Fair Fare. Each figure will present the user interface for commuters, drivers, and CTMO admin. The commuter interface will include barangay origin and destination selection based on Ordinance 527, fare display of the legal ₱9.00 rate, QR scanner for franchise verification, and complaint form for overcharging. The driver interface will show the assigned QR code and ride history. The CTMO admin interface will include Ordinance 527 fare matrix update, franchise registry, and complaint review for the ₱500 penalty provision. Fair Fare will be implemented as a single Progressive Web Application, accessible through web browsers by commuters, drivers, and CTMO personnel so all user groups operate within one unified system without requiring separate native mobile installations.
+
+
+
+
+
+
+
+
+
+
+
+
+45961294272NORMAL USER
+1932717248964160145424130580
+
+Figure 3.2 Login Interface
+Table 3.1 Login Interface
+NO.
+UI COMPONENTS
+NAME
+DESCRIPTION
+1
+Image
+Logo
+Display the official logo of the Fair Fare Web App on the login screen for branding and recognition.
+
+
+2
+Text Field
+Username
+Field for the user to input their registered username.
+3
+Text Field
+Password
+Field for the user to input their account password.
+4
+Button
+Login
+Verifies credentials and grant access to the app.
+2317246207010
+center3637915
+Figure 3.3 Commuters Homepage
+Table 3.2 Commuters Homepage
+NO.
+UI COMPONENTS
+NAME
+DESCRIPTION
+1
+Text Field
+From Location Input
+Field where users select their current location.
+2
+Text Field
+To location input
+Field where users select their destination.
+3
+Button
+Enter
+Buttontotriggerfare computationbasedon
+selected locations.
+4
+Text Box
+Estimated Fare Display
+A small dedicated box that shows the estimated tricycle fare after the user enters the origin   and   destination.
+Displays the amount in pesos for quick visibility.
+5
+Map View
+Live Route Tracker
+Displays the commuter’s current trip progress on the map-tracking movement in real time from pick-up to
+destination.
+24091909207500
+
+
+
+
+
+
+
+
+
+Figure 3.4 Trip History Dashboard Page
+Table 3.3 Trip History Page
+NO
+UI COMPONENTS
+NAME
+DESCRIPTION
+1
+Search Bar
+Trip Search
+Allows the user to search for a specific past trip by date, driver, or location keywords.
+2
+Dashboard/ List View
+Trip History Dashboard
+Displays a list or summary of all past trips, including date, time, fare, driver name, and clickable entries to view details or route
+maps.
+
+
+936171507900
+
+
+
+
+
+
+
+
+Figure 3.5 Driver QR Code Scanner
+
+
+
+Table 3.4 Driver QR Code Scanner
+NO.
+UI COMPONENTS
+NAME
+DESCRIPTION
+1
+Qr Scanner
+Driver QR Code Scanner
+Uses the device’s camera to scan the QR code displayed on a registered tricycle, retrieving the driver’s essential details such as license number, franchise info, and
+vehicle plate number.
+
+
+center-6622
+
+
+
+
+
+
+
+
+center259171
+
+Figure 3.6 Drivers Profile Page
+
+Table 3.5 Drivers Profile Page
+NO
+UI COMPONENTS
+NAME
+DESCRIPTION
+1
+Profile Dashboard
+Driver Details Display
+Shows the scanned driver’s essential information  such  as  name,  license
+number,franchisedetails,plate number, and registered tricycle info.
+2
+Button
+Report Driver
+Allows the commuter to submit a complaint if they notice any violations, misconduct, or inappropriate behavior
+during the ride.
+3
+Button
+Commend Driver
+Enables commuters to give positive feedbacks and commendation for the
+driver’s good performance and service.
+
+
+Figure 3.7 Report Dashboard Page
+Table 3.6 Report Dashboard Page
+NO
+UI COMPONENTS
+NAME
+DESCRIPTION
+1
+Text Input Field
+Reason for Report
+A text box where commuters can type their detailed concern or explaination about why
+they are reporting the driver, ensuring clear context for the authorities reviewing the case.
+2
+Attachment Field/ Upload
+Box
+Evidence Photo
+Attachment
+Allows commuters to attach pictures or screenshots as evidence of the violation
+committed by the driver.
+3
+Button
+Submit Report
+Sendsthecompletedviolationreport, alongwith any attached evidence, to the
+systemforreviewbytheconcerned authorities.
+
+
+center-5806
+
+
+
+
+
+
+
+
+38562745266
+
+
+
+
+
+Figure 3.8 Commendation Page
+
+
+
+Table 3.7 Commendation Page
+NO
+UI COMPONENTS
+NAME
+DESCRIPTION
+1
+Profile Dashboard
+Driver Details Display
+Shows the driver’s essential information such as name. license number, franchise details, and tricycle plate number for confirmation before sending commendation.
+2
+Text Input Field
+Commendation Message
+Allowsthecommutertotypea personalized message explaining why
+they are commending the driver for good performance.
+3
+Button
+Submit Commendation
+Sends the commendation message to the system for  record keeping and
+acknowledgment by authorities or the driver.
+
+
+
+
+
+
+
+
+
+
+
+
+center265793ADMIN USER 
+
+
+
+
+
+
+576126278493
+
+
+
+
+
+Figure 3.9 Admin Homepage
+Table 3.8 Admin Homepage
+NO
+UI COMPONENTS
+NAME
+DESCRIPTION
+1
+Search Bar
+Search Driver
+Allows the admin to search for drivers who have purchased a valid franchise using keywords such as name, license number, or
+plate number.
+2
+Profile Dashboard
+Driver Details Display
+Showsthesearcheddriver’sessential information, includinglicensenumber,
+franchise status, plate number, and tricycle details for verification and record purposes.
+center197757
+
+
+
+
+
+
+
+Figure 3.10 Admin QR Code Scanner Page
+Table 3.9 Tricycle Verification Scanner Page
+NO
+UI COMPONENTS
+NAME
+DESCRIPTION
+1
+QR code scanner
+Tricycle Verification Scanner
+Allows the admin to scan the QR code displayed inside the tricycle to verify whether it is legally registered and franchised, displaying the driver and vehicle details upon successful scan.
+
+
+
+
+center13970
+
+
+
+
+
+65224101691
+
+
+
+
+Figure 3.11 Drivers List Dashboard Page
+Table 3.10 Driver List Dashboard Page
+NO
+UI COMPONENTS
+NAME
+DESCRIPTION
+1
+Date Picker
+Registration Date Filter
+Allows the admin to select a specific date to filter and review all drivers who registered on that chosen day.
+2
+Profile Dashboard
+Driver List Display
+Shows a list of driver’s profiles registered on the selected date, including  key
+details like name, license number, and tricycle plate for review and verification.
+
+
+FRANCHISE OFFICE
+center15240
+
+
+
+
+
+center378187
+
+Figure 3.12 Franchise Office Homepage
+Table 3.11 Franchise Office Homepage
+NO
+UI COMPONENTS
+NAME
+DESCRIPTION
+1
+Profile Dashboard
+Newly Registered Driver Display
+Displays the driver’s information after successfully adding or registering them
+in the app upon purchasing a franchise.
+2
+QR Code Generator
+Driver QR Code Generation
+A button that allows the franchise office
+user to input and register new driver details into the system.
+
+center-5806
+
+
+
+
+
+left482328
+
+Figure 3.13 Adding Drivers Information Page
+Table 3.12 Adding Drivers Information Page
+NO
+UI COMPONENTS
+NAME
+DESCRIPTION
+1
+Loading/ Progress Bar
+Registration Progress indicator
+Shows the progress of completing the driver’s profile registration after purchasing a franchise.
+2
+Add Button
+Add Driver Details
+Allows the franchise office user to input the essential details of the
+driver during registration.
+3
+Enter Button
+Confirm Registration
+Confirms and finalizes the addition of
+the driver’s profile into the application database.
+center282665
+
+
+
+
+
+720544368844
+
+
+
+
+
+Figure 3.14 QR Code Generator Page
+
+
+
+Table 3.13 QR Code Generator Page
+NO
+UI COMPONENTS
+NAME
+DESCRIPTION
+1
+Profile Picture
+Driver Photo
+Displays the driver’s profile image for
+identification befpre generating the QR code.
+2
+QR Code Generator
+Driver QR Code Generation
+GeneratesauniqueQRcode containing the essential details of the
+driver and tricycle for use in the app
+3
+Enter Button
+Confirm QR Code Creation
+Finalizes and saves the generated QR code to the driver’s profile.
+center137341
+
+
+
+
+
+
+1687285271961
+
+
+
+
+Figure 3.15 Commuters Report List Page
+
+Table 3.14 Commuters Report List Page
+NO
+UI COMPONENTS
+NAME
+DESCRIPTION
+1
+Notification Bell Icon
+Reports Notification
+Displays a badge or indicator showing
+thenumberofcommuterreports submitted against drivers.
+2
+Reports List Dashboard
+Commuter Reports Display
+Shows a detailed list of all reports submitted by commuters, including driver name report reason, and date/time for review and action.
+
+center15784
+
+
+
+
+
+
+
+
+
+
+
+
+center343807
+
+
+
+
+
+
+
+Figure 3.16 Registration Information Page
+Table 3.15 Registration Information Page
+NO
+UI COMPONENTS
+NAME
+DESCRIPTION
+1
+Profile Picture Upload
+Profile Attachment
+Allows the user (driver or commuter) to
+upload a profile image during registration for identify purposes.
+2
+Text Field
+Password Input
+Filed where the registering user enters a securepasswordfortheiraccount,
+masked for privacy.
+3
+Select Box/DropDown
+Account Type
+Allows the user to choose the type of accounttheyarecreating,either
+Commuter or Driver, determining the features accessible in the app
+4
+Button
+Confirm Register
+Final confirmation button that verifies all entered registration details and officially
+creates the user’s account in the system.
+5
+Text Field
+Username
+Input field where the user enters their
+unique username to be used for login and account identification
+6
+Link/ Hyperlink
+Login
+Navigational link that redirects the user from the registration page to the login
+interface if they already have an account.
+7
+Text Input Field
+Email Address
+Field where the user enters their valid
+email address for account registration, login recovery and notifications.
+
+294603716328
+
+
+
+
+
+
+center111397
+
+
+
+
+
+Figure 3.17 Fuel Price Average Page
+
+
+Table 3.16 Fuel Price Average Page
+NO
+UI COMPONENTS
+NAME
+DESCRIPTION
+1
+Text Input Field
+Fuel Price Average
+Field where the franchise officer enters the current average fuel price. This value is
+used by the system to automatically adjust the standard fare rates for tricycle rides.
+2
+Button
+Confirm fuel price
+Button that saves and applies the entered fuel price average. Triggering the system to recalculate and update standard fare rates
+accordingly.
+
+center-5806
+
+
+
+
+center386715
+
+
+
+
+
+Figure 3.18 Registration Request Page
+Table 3.17 Registration Request Page
+NO
+UI COMPONENTS
+NAME
+DESCRIPTION
+1
+Dashboard
+Driver Registration Request Profile
+Displays the essential details of a driver who is requesting registration approval
+from the operator, including name, photo, and email.
+2
+Button
+Confirm Registration
+Confirms and approves the driver’s registration request, officially adding them to the system as a registered
+driver.
+3
+Button
+Decline Registration
+Rejects the driver’s registration request, preventing them from being added to the system.
+
+1421130970600
+
+
+
+
+
+
+
+
+
+
+
+center10160
+
+
+
+
+
+
+Figure 3.19 Registration Request List Page
+Table 3.18 Registration Request List Page
+NO
+UI COMPONENTS
+NAME
+DESCRIPTION
+1
+Dashboard
+Request List
+Displays all pending driver registration requestsfortheoperatortoreview
+confirm, or decline.
+
+
+
+
+Figure 3.20 Gantt Chart
+Literature Cited
+Ando, L. J. (2025). Philippine Tricycles Are Going Cashless: The Adoption of Quick Response (QR) Code Mobile Payment System in Antipolo City, Rizal [Master’s thesis, UP Diliman]. UP Digital Archives. https://digitalarchives.upd.edu.ph
+Admin, C. (2025). SP extends franchise fee validity for motorized tricycle owners, operators – City Government of Davao. https://www.davaocity.gov.ph/local-government/sp-extends-franchise-fee-validity-for-motorized-tricycle-owners-operators
+Bambini, M. (2025). A Brief History of SQLite.https://blog.sqlite.ai/a-brief-history-of-sqlite BSP. BANGKO SENTRAL NG PILIPINAS. (2025). THE PALENG-QR PH PROGRAM.https://www.bsp.gov.ph/Pages/InclusiveFinance/PalengQR/PalengQRProgram.
+BMPlus. Business Mirror. (2025). JoyRide Motorcycle Taxi Riders Earn Praise from Commuters for Safe, Respectful, and Reliable Service. https://businessmirror.com.ph/2025/06/21/joyride-motorcycle-taxi-riders-earn-praise-from-commuters-for-safe-respectful-and-reliable-service
+Chai, R. (2020). Leveraging Digital Innovation for Good? A Case Study of Grab, The Asian SuperAppPhenomena. https://www.researchgate.net/publication /358282595_Leveraging_Digital_Innovation_For_Good_A_Case_Study_of_Grab_The_ Asian_SuperApp_Phenomena
+Cariaso, B. (2024). Only 3 firms allowed to operate motorcycle taxis. Philstar Global. https://www.philstar.com/nation/2024/03/11/2339618/only-3-firms-allowed- operate-motorcycle-taxis
+Canillas, J.T., Condinato, P.P., Dela Torre, A.J., Gomez, L.J., Payo, J. (2025). Satisfaction Model of Commuters on Traffic Scenarios In Davao City. https://ijetrm.com/issues/files/Nov-2025-25-1764079690-NOV46.pdf
+Cherukuri, H., Gupta, R.K., Shukla, S., Rajan, A.T., &amp; Aravind, S. (2024). The Impact of Agile Development on Team Productivity in Full Stack Development Projects. https://www.ijisae.org/index.php/IJISAE/article/view/6407
+DT. (2024). Human capital Grab’s key asset. Daily Tribune. https://tribune.net.ph
+/2024/01/26/human-capital-grabs-key-asset
+Den C. (2023). Paano mag Book nang Angkas | Step by Step Tutorial 2023. https://youtu.be/nkMqdM0SgPI?si=tPJxJt1RZheUjY4U
+DenC.(2024).PaanoMagBooksaJoyRide|Latest2024 Tutorial. https://youtu.be/WEbjzDP2sNU?si=O7sjUn2o_ov-oiYu
+Figma 101: Introduction to Figma | DesignLab. (n.d.).https://designlab.com/figma-101- course/introduction-to-figma
+FSI Fintech. (2025). The Philippines: Driving Digital Payment Adoption Across NCR. https://opengovasia.com/the-philippines-driving-digital-payment-adoption- across-ncr/?c=ph
+Guno, C.S, Collera, A.A, &amp; Agaton, C.B. (2021). Barriers and Drivers of Transition to Sustainable Public Transport in the Philippines. World Electr. Veh. J. 2021, 12(1), 46; https://doi.org/10.3390/wevj12010046
+Grab Philippines. (2024). Filipinos increase adoption of online-to-offline dining solutions: Grab 2023 Report | Grab PH. Grab. https://www.grab.com/ph/press/others/ filipinos-increase-adoption-of-online-to-offline-dining-solutions-grab-2023-report
+GOVPH. Republic of the Philippines: Public-Private Partnership Center of the Philippines (2023). LRT1 Launches QR code ticketing System. https://ppp.gov.ph/ in_the_news/lrt1-launches-qr-code-ticketing-system-3
+Google Maps. (n.d.). Google Maps. https://www.google.com/maps
+Huang, T. (2024). FEAD: Figma-Enhanced App Design Framework for Improving UI/UX in Educational App Development. License: CC BY-SA 4.0arXiv:2412.06793v1 [cs.HC] 22 Nov 2024.
+Husnina et al. (2022). Mobile Transportation Application: Factors Influencing Urban Rail Transit Passengers' Use. DOI:https://doi.org/10.33736/jcshd.4395.2022
+Harwani, P. (2023, July 18). What is Android Studio? - Scaler Topics. Scaler Topics. https://www.scaler.com/topics/android/what-is-android-studio/
+Inikaf. (2025). Beige Simple Minimalist Step Boost Productivity Graph. https://www. canva.com /templates/EAGZIhXaTuE/
+INQUIRER.net. BrandRoom. (2025). The JoyRide evolution: Faster, more affordable, and expanded mobility services nationwide. https://technology.inquirer.net/142051
+Kimseng, N., Kurnia, D.A. (2024). UI/UX Development Using Figma based on Inclusive Design. JINAV Journal of Information and Visualization 4(2):227-234. DOI:10.35877/454RI.jinav2257
+Kingkay. (2023). How to use grab app to Grab a car/Grab car Booking Guide. https://youtu.be/0rxbmG9W5VE?si=PWGTLk39ErAa3YuT
+Karpovich, V.D. &amp; Gosudarev, I.B., (2025). WebAssembly Performance in the Node.js Environment. Программные системы и вычислительные методы. DOI:10.7256/2454-0714.2025.2.74049
+Llemit, R.L. (2020). Davao City grants P10 trike fare. https://www.sunstar.com.ph
+/davao/local-news/davao-city-grants-p10-trike-fare
+Mindanao Daily News. (2025). Maxim Launches Motor rides for passengers in Cagayan de Oro. https://mindanaodailynews.com/maxim-launches-moto-rides-for- passengers-in-cagayan-de-oro
+Nasr, O. A., Alsisi, E. A., Mohiuddin, K., &amp; Alqahtani, A. M. (2023). Designing an intelligent QR Code-Based mobile Application: A novel approach for vehicle identification and authentication. Indian Journal of Science and Technology, 16(37), 3139– 3147. https://doi.org/10.17485/ijst/v16i37.1389
+Nahar, R. (2025). Evolution of CSS Frameworks: From Bootstrap to Utility-Firts Design. Page : 40-48 https://journals.stmjournals.com/rtpl/article=2025
+Officiallrt1. (2023). LRMC, Maya launch QR-based ticketing system for LRT-1. Light Rail Manila Corporation. https://lrmc.ph/2023/05/25/lrmc-maya-launch-qr-based- ticketing-system-for-lrt-1/
+Palma, C., Perez, M., Padama, S., Catahan, J.P. (2025). Economic Suitability of Electronic Fare Meters for Tricycle Drivers in Cabanatuan City. International Journal of Advanced engineering Management and Science 11(1):160-166. DOI:10.22161/ijaems.111.11
+Payumo, M. (2025). IN NO FARE-NESS: THE DISPARITY IN TRICYCLE OPERATION AND FARE IMPLEMENTATION. https://medium.com/%40matthewpayumo/in- no-fare-ness-the-disparity-in-tricycle-operation-and-fare-implementation- 6a9a6d38263
+Philstar. (2024). Maxim now a new player motorcycle taxi market in Metro Manila. https://www.philstar.com/business/motoring/2024/05/15/2355061/maxim-now- new-player-motorcycle-taxi-market-metro-manila/amp
+Mangco, R. (2024). Study on the Operational Characteristics of Motorcycle Taxis in Metro Manila. https://ncts.upd.edu.ph/tssp/wp-content/uploads/2024/07/TSSP2023- Vol7-No1_05-Mangco-and-Others.pdf
+Manilabulletin_admin (2020). Fare increase for tricycle, PUJ rides in Davao City approved. https://mb.com.ph/2020/5/27/fare-increase-for-tricycle-puj-rides-in-davao-city- approved 
+Rosete, F.D. (2023). Cagayan de Oro Tricycle drivers shun digital payment. https://mb.com.ph/2023/9/13/cagayan-de-oro-tricycle-drivers-shun-digital- payment
+Rivas, R. (2023, January 14). Philippine public markets, tricycle drivers embrace digital. RAPPLER. https://www.rappler.com/business/public-markets-tricycle-drivers- embrace-digital-2023
+Rahmanti, F.Z., Permata, O.A., Amiroh, K., Daely, P.T., Ittaqullah, A., &amp; Saputro, D.B. (2022). An Support the improvement ofment Using Global Positioning System (GPS) and Cloud Firestore for Integration of Information System in Surabaya Public Transportation. EDUTEC : Journal of Education And Technology.
+Ribeiro, C. (2023). An Introduction to the Laravel PHP Framework. https://www.sitepoint. com/laravel-introduction
+Saraf, P. R. (2022). A review on Firebase (Backend as a Service) for mobile application development. International Journal for Research in Applied Science and Engineering Technology, 10(1), 967–971.  https://doi.org/10.22214/ijraset.2022.39958
+Sun Star Davao Digital. (2024). Public utility trike operators urged to renew franchise, warnedvsoverpricing.SunStarPublishing Inc. https://www.sunstar.com.ph/davao/public-utility-trike-operators-urged-to-renew- franchise-warned-vs-overpricing
+Stankovic, D. (2024). Semantic HTML: The Backbone of Accessible and Intuitive Web Design. https://artversion.com/blog/semantic-html-the-backbone-of-accessible-and-intuitive-web-design
+Sunstar. (2024). A new player in ride-hailing hailing services market in the Philippines: Maxim Launches Affordable car rides.
+SEADS. Southeast Asian Development Solutions. (2023). Philippines: Davao Public Transport Modernization Project. https://seads.adb.org/project/philippines-davao-public-transport-modernization-project
+Tsutsui, A., &amp; Ohno, Y. (2020). Application of Google Distance Matrix API to investigate healthcare access: a study on Hokkaido, Japan. Graduate School of Medicine, Osaka University. SAS GLOBAL FORUM 2020.  https://help support the improvement of.sas.com/resources/papers/proceedings20/5026-2020.pdf
+United Nations. Goal 11. Make cities and human settlements inclusive, safe, resilient, and sustainable. SDGS Philippines. (n.d.). https://sdg.depdev.gov.ph/goal-11
+Wambua, A.W. (2024). What Do Flutter Developers Ask About? An Empirical Study on Stack Overflow Post. Journal of Software Engineering Research and Development. DOI:10.5753/jserd.2024.3620
+Yozwiak, J. &amp; Azzaoui, Z. (2024). The Total Economic Impact of Vercel's Fronten Cloud. https://assets.vercel.com/image/upload/front/forrester/TEI_of_Vercel_FrontendCloud_January_2024.pdf
+Zulueta, T. M. T., Ong, A. K. S., German, J. D., Gumasing, M. J. J., &amp; Chico, J. C. D. (2024). Implications of the Progression to Sustainable Public Transportation: An Insight into Modern Jeepney Shift from the Philippines. Sustainability, 16(10), 3912. https://doi.org/10.3390/su16103912
+
+Bangko Sentral ng Pilipinas. (2019). BSP Circular No. 1055: Adoption of national QR code standard. https://www.bsp.gov.ph/Regulations/Issuances/2019/c1055.pdf 
+City of Mati. (2023). Ordinance No. 527: An ordinance prescribing the fare matrix for motorized tricycles-for-hire in the City of Mati. City Transportation and Management Office, City of Mati, Davao Oriental. 
+Davao Oriental State University. (2022). Research and thesis writing manual for undergraduate programs. Graduate School, DOrSU, Mati City, Davao Oriental. 
+Google.(2024).Firebase Realtime Database. https://firebase.google.com/docs/database Google. (2024). Flutter documentation. https://docs.flutter.dev 
+International Organization for Standardization. (2011). ISO/IEC 25010:2011 Systems and software engineering — Systems and software Quality Requirements and Evaluation (SQuaRE) — System and software quality models. ISO. 
+Martin, J. (1991). Rapid application development. Macmillan Publishing Company. Republic of the Philippines. (2012). Republic Act No. 10173: Data Privacy Act of 2012. Official Gazette. https://www.officialgazette.gov.ph/2012/08/15/republic-act-no-10173/
+
+
+

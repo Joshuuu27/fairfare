@@ -8,6 +8,13 @@ interface RouteParams {
 }
 
 export async function GET(req: Request, { params }: RouteParams) {
+  if (!db) {
+    return NextResponse.json(
+      { error: "Firebase admin not configured. Please set FIREBASE_PRIVATE_KEY, FIREBASE_PROJECT_ID, and FIREBASE_CLIENT_EMAIL environment variables." },
+      { status: 503 }
+    );
+  }
+
   try {
     const { id: driverId } = await params;
 

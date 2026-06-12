@@ -7,22 +7,25 @@ export function getFirebaseAdmin() {
     return cachedFirebaseAdmin;
   }
 
+  // Check if required environment variables are present
+  const privateKey = process.env.FIREBASE_PRIVATE_KEY;
+  const projectId = process.env.FIREBASE_PROJECT_ID;
+  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
+
+  if (!privateKey || !projectId || !clientEmail) {
+    console.warn("[FIREBASE_ADMIN] Firebase credentials not configured");
+    return null;
+  }
+
   if (!admin.apps.length) {
     try {
-      // Get private key from environment - handle different formats
-      let privateKey = process.env.FIREBASE_PRIVATE_KEY;
-      
-      if (!privateKey) {
-        throw new Error("FIREBASE_PRIVATE_KEY is not set");
-      }
-
       // Handle escaped newlines: "\\n" -> "\n"
-      privateKey = privateKey.replace(/\\n/g, '\n');
+      const formattedPrivateKey = privateKey.replace(/\\n/g, '\n');
 
       const serviceAccount: ServiceAccount = {
-        projectId: process.env.FIREBASE_PROJECT_ID,
-        clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-        privateKey: privateKey,
+        projectId: projectId,
+        clientEmail: clientEmail,
+        privateKey: formattedPrivateKey,
       };
 
       console.log("[FIREBASE_ADMIN] Service account config:", {
@@ -34,7 +37,8 @@ export function getFirebaseAdmin() {
       });
 
       if (!serviceAccount.projectId || !serviceAccount.clientEmail || !serviceAccount.privateKey) {
-        throw new Error("Missing required Firebase credentials");
+        console.error("[FIREBASE_ADMIN] Missing required Firebase credentials");
+        return null;
       }
 
       admin.initializeApp({
@@ -44,7 +48,7 @@ export function getFirebaseAdmin() {
       console.log("[FIREBASE_ADMIN] Firebase admin initialized successfully");
     } catch (error) {
       console.error("[FIREBASE_ADMIN] Failed to initialize Firebase admin:", error);
-      throw error;
+      return null;
     }
   }
 
@@ -59,9 +63,16 @@ let usersCollection: any = null;
 
 try {
   firebaseAdmin = getFirebaseAdmin();
-  db = firebaseAdmin.firestore();
-  usersCollection = db.collection("users");
-  adminAuth = firebaseAdmin.auth();
+  if (firebaseAdmin) {
+    db = firebaseAdmin.firestore();
+    usersCollection = db.collection("users");
+    adminAuth = firebaseAdmin.auth();
+
+    // Configure Firestore with better network settings
+    db.settings({
+      ignoreUndefinedProperties: true,
+    });
+  }
 } catch (error) {
   console.error("[FIREBASE_ADMIN] Error setting up Firebase services:", error);
 }

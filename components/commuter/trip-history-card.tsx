@@ -11,6 +11,8 @@ interface Trip {
   duration?: string;
   distance?: string;
   status: 'completed' | 'ongoing' | 'upcoming';
+  fromCoords?: { lat: number; lng: number } | null;
+  toCoords?: { lat: number; lng: number } | null;
 }
 
 interface TripHistoryCardProps {

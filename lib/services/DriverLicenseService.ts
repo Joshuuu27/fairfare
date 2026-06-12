@@ -32,6 +32,10 @@ const DRIVER_LICENSES_COLLECTION = "driverLicenses";
 export async function setDriverLicense(
   licenseData: DriverLicenseInput
 ): Promise<string> {
+  if (!db) {
+    throw new Error("Firestore not initialized");
+  }
+
   try {
     const docRef = doc(db, DRIVER_LICENSES_COLLECTION, licenseData.driverId);
 
@@ -63,6 +67,11 @@ export async function setDriverLicense(
 export async function getDriverLicense(
   driverId: string
 ): Promise<DriverLicense | null> {
+  if (!db) {
+    console.warn("[DriverLicenseService] Firestore not initialized, returning null");
+    return null;
+  }
+
   try {
     const docRef = doc(db, DRIVER_LICENSES_COLLECTION, driverId);
     const docSnap = await getDoc(docRef);
@@ -80,9 +89,14 @@ export async function getDriverLicense(
       issueDate: data.issueDate?.toDate(),
       updatedAt: data.updatedAt?.toDate() || new Date(),
     };
-  } catch (error) {
-    console.error("Error fetching driver license:", error);
-    throw new Error("Failed to fetch driver license");
+  } catch (error: any) {
+    console.error("[DriverLicenseService] Error fetching driver license:", error);
+    // Handle permission errors gracefully
+    if (error?.code === 'permission-denied' || error?.message?.includes('Missing or insufficient permissions')) {
+      console.warn("[DriverLicenseService] Permission denied, returning null");
+      return null;
+    }
+    return null;
   }
 }
 
@@ -93,6 +107,10 @@ export async function updateDriverLicense(
   driverId: string,
   updates: Partial<DriverLicenseInput>
 ): Promise<void> {
+  if (!db) {
+    throw new Error("Firestore not initialized");
+  }
+
   try {
     const docRef = doc(db, DRIVER_LICENSES_COLLECTION, driverId);
 
@@ -123,6 +141,10 @@ export async function updateDriverLicense(
  * Delete driver license information
  */
 export async function deleteDriverLicense(driverId: string): Promise<void> {
+  if (!db) {
+    throw new Error("Firestore not initialized");
+  }
+
   try {
     const docRef = doc(db, DRIVER_LICENSES_COLLECTION, driverId);
     // Instead of deleting, we set all fields to empty

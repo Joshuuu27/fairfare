@@ -1,12 +1,13 @@
 "use client";
 
-import { LogOut, Menu, X } from "lucide-react";
+import { LogOut, Menu, X, Car } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import authService from "@/lib/services/AuthService";
 import { handleLogout } from "@/lib/auth/logout";
+import { APP_NAME } from "@/constant";
 
 export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -27,10 +28,10 @@ export default function Header() {
       <div className="mx-auto max-w-5xl px-4 py-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 group">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-800 group-hover:bg-slate-700 transition-colors">
-              <span className="text-sm font-bold text-white">T</span>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1e3a8a] group-hover:bg-[#1e3a8a]/90 transition-colors">
+              <Car className="w-5 h-5 text-white" />
             </div>
-            <h1 className="text-xl font-bold text-slate-900 tracking-tight">Tri-Fare</h1>
+            <h1 className="text-xl font-bold text-slate-900 tracking-tight">{APP_NAME}</h1>
           </Link>
 
           {/* Desktop Navigation */}

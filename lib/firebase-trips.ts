@@ -81,17 +81,39 @@ export async function completeTrip(tripId: string): Promise<void> {
 export async function getUserTrips(): Promise<Trip[]> {
   try {
     const res = await fetch("/api/trips", { credentials: "include" });
-    if (res.status === 401) {
-      throw new Error("User not authenticated");
-    }
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      throw new Error(data.error || "Failed to fetch trips");
+      console.warn("[TRIPS] Failed to fetch trips:", data);
+      return [];
     }
     const data = await res.json();
     return Array.isArray(data) ? data : [];
   } catch (error) {
-    console.error("Error fetching user trips:", error);
+    console.error("[TRIPS] Error fetching user trips:", error);
+    return [];
+  }
+}
+
+/**
+ * Get a specific trip by ID (via API so no client Firestore permission needed)
+ */
+export async function getTripById(tripId: string): Promise<Trip | null> {
+  try {
+    const res = await fetch(`/api/trips/${tripId}`, { credentials: "include" });
+    if (res.status === 401) {
+      throw new Error("User not authenticated");
+    }
+    if (res.status === 404) {
+      return null;
+    }
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || "Failed to fetch trip");
+    }
+    const data = await res.json();
+    return data;
+  } catch (error) {
+    console.error("Error fetching trip by ID:", error);
     throw error;
   }
 }

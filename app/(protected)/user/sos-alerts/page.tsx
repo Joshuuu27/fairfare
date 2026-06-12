@@ -100,13 +100,18 @@ export default function UserSOSAlertsPage() {
 
   const fetchAlerts = async () => {
     if (!user) return;
-    
+
     try {
       const data = await getUserSOSAlertsViaAPI(user.uid);
       setAlerts(data);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error fetching SOS alerts:", error);
-      toast.error("Failed to load SOS alerts");
+      const errorMessage = error?.message || "Failed to load SOS alerts";
+      if (errorMessage.includes("Firestore not initialized") || errorMessage.includes("Firebase not configured")) {
+        toast.error("Firebase is not configured. Please contact the administrator.");
+      } else {
+        toast.error(errorMessage);
+      }
     } finally {
       setLoading(false);
     }

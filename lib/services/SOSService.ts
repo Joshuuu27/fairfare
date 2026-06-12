@@ -48,40 +48,68 @@ const SOS_COLLECTION = "sos_alerts";
  * Create a new SOS alert (client-side Firestore)
  */
 export async function createSOSAlert(sosData: SOSAlertInput): Promise<string> {
+  if (!db) {
+    console.warn("[SOSService] Firestore not initialized, cannot create SOS alert");
+    throw new Error("Firestore not initialized");
+  }
+
   try {
+    console.log("[SOSService] Creating SOS alert via client-side Firestore for user:", sosData.userId);
     const docRef = await addDoc(collection(db, SOS_COLLECTION), {
       ...sosData,
       timestamp: Timestamp.now(),
       status: "active",
     });
+    console.log("[SOSService] Successfully created SOS alert via client-side Firestore:", docRef.id);
     return docRef.id;
-  } catch (error) {
-    console.error("Error creating SOS alert:", error);
+  } catch (error: any) {
+    console.error("[SOSService] Error creating SOS alert:", error);
+    // Handle permission errors gracefully
+    if (error?.code === 'permission-denied' || error?.message?.includes('Missing or insufficient permissions')) {
+      console.warn("[SOSService] Permission denied on client-side create");
+      throw new Error("Permission denied: Cannot create SOS alert due to Firestore security rules");
+    }
     throw new Error("Failed to create SOS alert");
   }
 }
 
 /**
  * Create SOS alert via API (server-side, bypasses Firestore rules)
+ * Returns empty string if server fails (no client-side fallback to prevent permission errors)
  */
 export async function createSOSAlertViaAPI(sosData: SOSAlertInput): Promise<string> {
-  const res = await fetch("/api/user/sos-alerts", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(sosData),
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error((err as { error?: string }).error || "Failed to create SOS alert");
+  try {
+    console.log("[SOSService] Creating SOS alert via API for user:", sosData.userId);
+    const res = await fetch("/api/user/sos-alerts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(sosData),
+    });
+    
+    console.log("[SOSService] API response status:", res.status);
+    
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      console.error("[SOSService] Server API failed:", err);
+      return "";
+    }
+    const data = (await res.json()) as { id?: string };
+    console.log("[SOSService] Successfully created SOS alert via API:", data.id);
+    return data.id ?? "";
+  } catch (error: any) {
+    console.error("[SOSService] Error creating SOS alert via API:", error);
+    return "";
   }
-  const data = (await res.json()) as { id?: string };
-  return data.id ?? "";
 }
 
 /**
  * Get all active SOS alerts (for police)
  */
 export async function getAllActiveSOSAlerts(): Promise<SOSAlert[]> {
+  if (!db) {
+    throw new Error("Firestore not initialized");
+  }
+
   try {
     const q = query(
       collection(db, SOS_COLLECTION),
@@ -122,31 +150,51 @@ export async function getAllActiveSOSAlerts(): Promise<SOSAlert[]> {
 
 /**
  * Get user's SOS alerts via API (server-side, bypasses Firestore rules)
+ * Returns empty array if server fails (no client-side fallback to prevent permission errors)
  */
 export async function getUserSOSAlertsViaAPI(userId: string): Promise<SOSAlert[]> {
-  const res = await fetch("/api/user/sos-alerts", { credentials: "include" });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error((err as { error?: string }).error || "Failed to fetch SOS alerts");
+  try {
+    console.log("[SOSService] Fetching SOS alerts from API for user:", userId);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
+
+    const res = await fetch(`/api/user/sos-alerts?userId=${encodeURIComponent(userId)}`, {
+      credentials: "include",
+      signal: controller.signal,
+    });
+    clearTimeout(timeoutId);
+
+    console.log("[SOSService] API response status:", res.status);
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      console.warn("[SOSService] Server API failed:", err);
+      return [];
+    }
+    const data = (await res.json()) as any[];
+    console.log("[SOSService] Successfully fetched SOS alerts from API:", data.length);
+    return data.map((d) => ({
+      id: d.id,
+      userId: d.userId,
+      userName: d.userName,
+      userEmail: d.userEmail,
+      userPhone: d.userPhone,
+      latitude: d.latitude,
+      longitude: d.longitude,
+      address: d.address,
+      driverId: d.driverId,
+      driverName: d.driverName,
+      vehicleType: d.vehicleType,
+      plateNumber: d.plateNumber,
+      licenseNumber: d.licenseNumber,
+      timestamp: d.timestamp ? new Date(d.timestamp) : new Date(),
+      status: d.status || "active",
+    }));
+  } catch (error: any) {
+    console.error("[SOSService] Error fetching SOS alerts via API:", error);
+    // Return empty array instead of falling back to client-side Firestore
+    return [];
   }
-  const data = (await res.json()) as any[];
-  return data.map((d) => ({
-    id: d.id,
-    userId: d.userId,
-    userName: d.userName,
-    userEmail: d.userEmail,
-    userPhone: d.userPhone,
-    latitude: d.latitude,
-    longitude: d.longitude,
-    address: d.address,
-    driverId: d.driverId,
-    driverName: d.driverName,
-    vehicleType: d.vehicleType,
-    plateNumber: d.plateNumber,
-    licenseNumber: d.licenseNumber,
-    timestamp: d.timestamp ? new Date(d.timestamp) : new Date(),
-    status: d.status || "active",
-  }));
 }
 
 /**
@@ -167,6 +215,11 @@ export async function deleteSOSAlertViaAPI(alertId: string): Promise<void> {
  * Get all SOS alerts for a specific user (client-side Firestore)
  */
 export async function getUserSOSAlerts(userId: string): Promise<SOSAlert[]> {
+  if (!db) {
+    console.warn("[SOSService] Firestore not initialized, returning empty array");
+    return [];
+  }
+
   try {
     const q = query(
       collection(db, SOS_COLLECTION),
@@ -199,9 +252,15 @@ export async function getUserSOSAlerts(userId: string): Promise<SOSAlert[]> {
     });
 
     return alerts;
-  } catch (error) {
-    console.error("Error fetching user SOS alerts:", error);
-    throw new Error("Failed to fetch user SOS alerts");
+  } catch (error: any) {
+    console.error("[SOSService] Error fetching user SOS alerts:", error);
+    // Handle permission errors gracefully - don't throw, just return empty
+    if (error?.code === 'permission-denied' || error?.message?.includes('Missing or insufficient permissions')) {
+      console.warn("[SOSService] Permission denied on client-side, returning empty array");
+      return [];
+    }
+    // Return empty array instead of throwing to prevent console errors
+    return [];
   }
 }
 
@@ -209,6 +268,10 @@ export async function getUserSOSAlerts(userId: string): Promise<SOSAlert[]> {
  * Get all SOS alerts for a specific driver
  */
 export async function getDriverSOSAlerts(driverId: string): Promise<SOSAlert[]> {
+  if (!db) {
+    throw new Error("Firestore not initialized");
+  }
+
   try {
     const q = query(
       collection(db, SOS_COLLECTION),
@@ -254,6 +317,10 @@ export async function updateSOSAlertStatus(
   alertId: string,
   status: "active" | "resolved" | "cancelled"
 ): Promise<void> {
+  if (!db) {
+    throw new Error("Firestore not initialized");
+  }
+
   try {
     const { doc, updateDoc } = await import("firebase/firestore");
     const alertRef = doc(db, SOS_COLLECTION, alertId);

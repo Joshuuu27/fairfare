@@ -12,8 +12,6 @@ import { getDriverLicense } from "@/lib/services/DriverLicenseService";
 import { getDriverVehicles } from "@/lib/services/VehicleService";
 import { useAuthContext } from "@/app/context/AuthContext";
 import { createSOSAlertViaAPI } from "@/lib/services/SOSService";
-import { getDriverCommendations, Commendation } from "@/lib/services/CommendationService";
-import { getDriverReports, ReportCase } from "@/lib/services/ReportService";
 import { AlertCircle, Star, AlertTriangle, ThumbsUp } from "lucide-react";
 import { toast } from "react-toastify";
 
@@ -23,6 +21,31 @@ interface DriverInfo {
   licenseNumber?: string;
   vehicleType?: string;
   plateNumber?: string;
+}
+
+interface Commendation {
+  id: string;
+  commuterId: string;
+  commuterName: string;
+  driverId: string;
+  driverName?: string;
+  rating: number;
+  comment: string;
+  commendationType: string;
+  createdAt: string | Date;
+}
+
+interface ReportCase {
+  id: string;
+  commuterId: string;
+  commuterName: string;
+  driverId?: string;
+  driverName?: string;
+  reportType: string;
+  description: string;
+  createdAt: string | Date;
+  status: string;
+  imageUrls?: string[];
 }
 
 export default function ScanResultPage() {
@@ -89,16 +112,76 @@ export default function ScanResultPage() {
           setOperatorName(profileData.operator.name);
         }
 
-        // Fetch ALL commendations for this driver to calculate average
-        const commendationsData = await getDriverCommendations(driverId);
+        // Fetch ALL commendations for this driver using API
+        console.log("Fetching commendations for driver:", driverId);
+        
+        // First try with the exact driverId
+        let commendationsData: Commendation[] = [];
+        try {
+          const commendationsResponse = await fetch(`/api/drivers/${driverId}/commendations`);
+          console.log("Commendations response status:", commendationsResponse.status);
+          
+          if (commendationsResponse.ok) {
+            commendationsData = await commendationsResponse.json();
+            console.log("Raw commendations data:", commendationsData);
+          } else {
+            const errorText = await commendationsResponse.text();
+            console.error("Commendations API error:", errorText);
+          }
+        } catch (error) {
+          console.error("Error fetching commendations:", error);
+        }
+        
+        // If no commendations found, try to debug by checking if there are any commendations at all
+        if (commendationsData.length === 0) {
+          console.log("No commendations found for driverId:", driverId, "trying debug endpoint...");
+          try {
+            const debugResponse = await fetch("/api/test/commendations");
+            if (debugResponse.ok) {
+              const debugData = await debugResponse.json();
+              console.log("Debug data:", debugData);
+              
+              // Check if any commendations have a driverId that matches in any format
+              const matchingCommendations = debugData.commendations.filter((c: any) => 
+                c.driverId === driverId || 
+                c.driverId === licenseNumber ||
+                c.driverName === driver?.name
+              );
+              
+              if (matchingCommendations.length > 0) {
+                console.log("Found matching commendations with different ID format:", matchingCommendations);
+                commendationsData = matchingCommendations;
+              }
+            }
+          } catch (debugError) {
+            console.error("Debug endpoint failed:", debugError);
+          }
+        }
+        
         setAllCommendations(commendationsData);
         
         // Set initial displayed commendations (first 5)
         setDisplayedCommendations(commendationsData.slice(0, itemsPerPage));
         setCommendationPage(1);
 
-        // Fetch ALL reports for this driver
-        const reportsData = await getDriverReports(driverId);
+        // Fetch ALL reports for this driver using API
+        console.log("Fetching reports for driver:", driverId);
+        let reportsData: ReportCase[] = [];
+        try {
+          const reportsResponse = await fetch(`/api/drivers/${driverId}/reports`);
+          console.log("Reports response status:", reportsResponse.status);
+          
+          if (reportsResponse.ok) {
+            reportsData = await reportsResponse.json();
+            console.log("Raw reports data:", reportsData);
+          } else {
+            const errorText = await reportsResponse.text();
+            console.error("Reports API error:", errorText);
+          }
+        } catch (error) {
+          console.error("Error fetching reports:", error);
+        }
+        
         setAllReports(reportsData);
         
         // Set initial displayed reports (first 5)
@@ -106,23 +189,32 @@ export default function ScanResultPage() {
         setReportPage(1);
 
         // Calculate average rating from ALL commendations
+        console.log("Final commendations for rating calculation:", commendationsData);
+        console.log("Driver info:", { driverId, licenseNumber, driverName: driver?.name });
+        
         if (commendationsData.length > 0) {
           console.log("Commendations data:", commendationsData);
           const validRatings = commendationsData
-            .map(c => {
+            .map((c: Commendation) => {
               console.log("Rating value:", c.rating, "Type:", typeof c.rating);
               return Number(c.rating);
             })
-            .filter(r => !isNaN(r) && r > 0);
+            .filter((r: number) => !isNaN(r) && r > 0);
+          
+          console.log("Valid ratings after filtering:", validRatings);
           
           if (validRatings.length > 0) {
-            const totalRating = validRatings.reduce((sum, r) => sum + r, 0);
+            const totalRating = validRatings.reduce((sum: number, r: number) => sum + r, 0);
             const avgRating = totalRating / validRatings.length;
             console.log("Valid ratings:", validRatings, "Average:", avgRating);
             setAverageRating(Math.round(avgRating * 10) / 10);
           } else {
+            console.log("No valid ratings found, setting to 0");
             setAverageRating(0);
           }
+        } else {
+          console.log("No commendations found, setting rating to 0");
+          setAverageRating(0);
         }
       } catch (error) {
         console.error("Error fetching driver details:", error);
@@ -281,6 +373,12 @@ export default function ScanResultPage() {
                     ))}
                   </div>
                 </div>
+                {/* Debug Info */}
+                <div className="mt-2 text-xs text-gray-500">
+                  <p>Driver ID: {driverId}</p>
+                  <p>Commendations found: {allCommendations.length}</p>
+                  <p>Rating calculation: {averageRating > 0 ? 'Success' : 'No ratings found'}</p>
+                </div>
               </div>
               <div className="text-right text-sm text-gray-600">
                 <p>Based on {allCommendations.length} {allCommendations.length === 1 ? 'commendation' : 'commendations'}</p>
@@ -393,7 +491,7 @@ export default function ScanResultPage() {
                           {/* Display Images if they exist */}
                           {report.imageUrls && report.imageUrls.length > 0 && (
                             <div className="mt-3 grid grid-cols-3 gap-2">
-                              {report.imageUrls.map((imageUrl, index) => (
+                              {report.imageUrls.map((imageUrl: string, index: number) => (
                                 <button
                                   key={index}
                                   onClick={() => {

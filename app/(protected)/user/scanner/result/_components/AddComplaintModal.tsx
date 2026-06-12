@@ -276,6 +276,10 @@ export default function AddComplaintModal({
       setImagePreviews([]);
       setStep("form");
       onClose();
+      // Navigate to report history to show the new submission
+      setTimeout(() => {
+        window.location.href = "/user/report";
+      }, 500);
     } catch (error) {
       console.error("Error submitting complaint:", error);
       toast.error("Failed to submit complaint. Please try again.");
