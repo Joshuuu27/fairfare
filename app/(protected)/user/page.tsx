@@ -2,6 +2,7 @@
 
 import { useAuthContext } from "@/app/context/AuthContext";
 import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 import Header from "@/components/commuter/trip-history-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { MapPin, Heart, Shield } from "lucide-react";
@@ -10,6 +11,35 @@ import { Button } from "@/components/ui/button";
 const UserDashboard = () => {
   const { user, role } = useAuthContext();
   const router = useRouter();
+
+  // Role-based routing
+  useEffect(() => {
+    if (role && role !== "user") {
+      switch (role) {
+        case "driver":
+          router.push("/driver");
+          break;
+        case "operator":
+          router.push("/operator");
+          break;
+        case "admin":
+          router.push("/admin");
+          break;
+        case "franchising":
+          router.push("/franchising");
+          break;
+        case "police":
+        case "police_head":
+          router.push("/police");
+          break;
+        case "cttmo":
+          router.push("/cttmo");
+          break;
+        default:
+          break;
+      }
+    }
+  }, [role, router]);
 
   return (
     <>
