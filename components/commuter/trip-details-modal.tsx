@@ -8,6 +8,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { MapPin, Calendar, Clock, Navigation2, PhilippinePeso, CheckCircle2, CalendarClock, Loader2 } from 'lucide-react';
+import TripMap from '@/components/commuter/trip-map';
 
 interface Trip {
   id: string;
@@ -128,6 +129,21 @@ export default function TripDetailsModal({
               {statusConfig[trip.status].label}
             </span>
           </div>
+
+          {/* Route Map */}
+          {trip.fromCoords && trip.toCoords && (
+            <div className="rounded-lg border border-border bg-card p-6">
+              <h3 className="text-lg font-semibold text-foreground mb-4">Route Map</h3>
+              <TripMap
+                key={`tripmap-${trip.id}`}
+                fromCoords={trip.fromCoords}
+                toCoords={trip.toCoords}
+                fromAddress={trip.from}
+                toAddress={trip.to}
+                enablePlayback={true}
+              />
+            </div>
+          )}
 
           {/* Route Information */}
           <div className="rounded-lg border border-border bg-card p-6">

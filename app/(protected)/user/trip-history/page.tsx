@@ -2,23 +2,12 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { MapPin, Calendar, ChevronRight, Search, AlertCircle, PhilippinePeso, Clock, Navigation2, Loader2 } from 'lucide-react';
+import { MapPin, Calendar, ChevronRight, PhilippinePeso, Clock, Navigation2, Loader2 } from 'lucide-react';
 import { SearchBar } from "@/components/common/SearchBar";
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
 import TripHistoryCard from '@/components/commuter/trip-history-card';
 import Header from '@/components/commuter/trip-history-header';
 import TripDetailsModal from '@/components/commuter/trip-details-modal';
-import TripMap from '@/components/commuter/trip-map';
-import { getUserTrips, getTripById } from '@/lib/firebase-trips';
-import type { Trip as FirebaseTrip } from '@/lib/firebase-trips';
+import { getUserTrips } from '@/lib/firebase-trips';
 import { LOCATION_ALIASES, reverseGeocodeLocation } from '@/lib/free-map-utils';
 
 interface Trip {
@@ -104,51 +93,6 @@ const SAMPLE_TRIPS: Trip[] = [
   },
 ];
 
-const SEARCH_SAMPLE_TRIPS: FirebaseTrip[] = [
-  {
-    id: '1',
-    userId: 'demo-user',
-    fromAddress: 'Barangay Central (City Hall)',
-    fromCoords: { lat: 6.9551, lng: 126.2166 },
-    toAddress: 'Dahican Beach',
-    toCoords: { lat: 6.9333, lng: 126.2333 },
-    fare: 52,
-    status: 'completed',
-    createdAt: new Date('2024-11-12'),
-    startedAt: Date.now() - 720000,
-    duration: '12 minutes',
-    distance: '5.2 km',
-  },
-  {
-    id: '2',
-    userId: 'demo-user',
-    fromAddress: 'Matiao (Prk. Riverside)',
-    fromCoords: { lat: 6.9450, lng: 126.2250 },
-    toAddress: 'Barangay Central (Public Market)',
-    toCoords: { lat: 6.9551, lng: 126.2166 },
-    fare: 31,
-    status: 'completed',
-    createdAt: new Date('2024-11-08'),
-    startedAt: Date.now() - 480000,
-    duration: '8 minutes',
-    distance: '3.1 km',
-  },
-  {
-    id: '3',
-    userId: 'demo-user',
-    fromAddress: 'Badas Terminal',
-    fromCoords: { lat: 6.9650, lng: 126.2100 },
-    toAddress: 'Dahican (Botona Beach)',
-    toCoords: { lat: 6.9333, lng: 126.2333 },
-    fare: 68,
-    status: 'completed',
-    createdAt: new Date('2024-11-01'),
-    startedAt: Date.now() - 900000,
-    duration: '15 minutes',
-    distance: '6.8 km',
-  },
-];
-
 export default function HistoryPage() {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
@@ -156,11 +100,6 @@ export default function HistoryPage() {
   const [loading, setLoading] = useState(true);
   const [selectedTrip, setSelectedTrip] = useState<Trip | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
-  const [searchTripId, setSearchTripId] = useState('');
-  const [searchTrip, setSearchTrip] = useState<FirebaseTrip | null>(null);
-  const [searchLoading, setSearchLoading] = useState(false);
-  const [searchError, setSearchError] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchTrips = async () => {
@@ -305,37 +244,6 @@ export default function HistoryPage() {
     return address;
   };
 
-  const handleSearchTrip = async () => {
-    if (!searchTripId.trim()) return;
-
-    setSearchLoading(true);
-    setSearchError(null);
-    setSearchTrip(null);
-
-    try {
-      // First check sample trips for demonstration
-      const sampleTrip = SEARCH_SAMPLE_TRIPS.find(t => t.id === searchTripId.trim());
-      if (sampleTrip) {
-        setSearchTrip(sampleTrip);
-        setSearchLoading(false);
-        return;
-      }
-
-      // If not found in sample trips, try fetching from Firebase
-      const foundTrip = await getTripById(searchTripId.trim());
-      if (foundTrip) {
-        setSearchTrip(foundTrip);
-      } else {
-        setSearchError('Trip not found. Please check the Trip ID and try again.');
-      }
-    } catch (err) {
-      setSearchError('Failed to fetch trip. Please try again.');
-      console.error(err);
-    } finally {
-      setSearchLoading(false);
-    }
-  };
-
   return (
     <div className="min-h-screen bg-background">
       <Header />
@@ -356,21 +264,11 @@ export default function HistoryPage() {
         {/* Content Section */}
         <section className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
           {/* Header with count */}
-          <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <h2 className="text-2xl font-bold text-foreground">Trip History</h2>
-              <p className="text-sm text-muted-foreground">
-                {filteredTrips.length} trip{filteredTrips.length !== 1 ? 's' : ''}
-              </p>
-            </div>
-            <Button
-              variant="outline"
-              onClick={() => setIsSearchModalOpen(true)}
-              className="gap-2"
-            >
-              <Search className="h-4 w-4" />
-              Search by Trip ID
-            </Button>
+          <div className="mb-6">
+            <h2 className="text-2xl font-bold text-foreground">Trip History</h2>
+            <p className="text-sm text-muted-foreground">
+              {filteredTrips.length} trip{filteredTrips.length !== 1 ? 's' : ''}
+            </p>
           </div>
 
           {/* Trips Grid */}
@@ -401,119 +299,6 @@ export default function HistoryPage() {
         onOpenChange={setIsModalOpen}
         trip={selectedTrip}
       />
-
-      {/* Trip Search Modal */}
-      <Dialog open={isSearchModalOpen} onOpenChange={setIsSearchModalOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Search Trip by ID</DialogTitle>
-            <DialogDescription>
-              Enter a Trip ID to view the route map and details
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-4">
-            <div className="flex gap-2">
-              <Input
-                type="text"
-                placeholder="Enter Trip ID (e.g., 1, 2, 3)"
-                value={searchTripId}
-                onChange={(e) => setSearchTripId(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleSearchTrip()}
-              />
-              <Button onClick={handleSearchTrip} disabled={searchLoading}>
-                {searchLoading ? 'Searching...' : 'Search'}
-              </Button>
-            </div>
-            {searchError && (
-              <div className="flex items-center gap-2 text-sm text-destructive">
-                <AlertCircle className="h-4 w-4" />
-                {searchError}
-              </div>
-            )}
-
-            {searchTrip && searchTrip.fromCoords && searchTrip.toCoords && (
-              <div className="space-y-4 mt-4 pt-4 border-t border-border">
-                <h3 className="text-lg font-semibold">Trip Details</h3>
-                
-                <div className="rounded-lg border border-border bg-card p-4">
-                  <h4 className="text-base font-semibold mb-3">Route Map</h4>
-                  <TripMap
-                    key={`tripmap-${searchTrip.id}`}
-                    fromCoords={searchTrip.fromCoords}
-                    toCoords={searchTrip.toCoords}
-                    fromAddress={searchTrip.fromAddress}
-                    toAddress={searchTrip.toAddress}
-                    enablePlayback={true}
-                  />
-                </div>
-
-                <div className="rounded-lg border border-border bg-card p-4">
-                  <h4 className="text-base font-semibold mb-3">Route</h4>
-                  <div className="space-y-3">
-                    <div className="flex items-start gap-3">
-                      <div className="mt-1 flex flex-col items-center gap-2">
-                        <div className="h-3 w-3 rounded-full bg-primary" />
-                        <div className="w-0.5 h-8 bg-gradient-to-b from-primary to-accent/30" />
-                        <div className="h-3 w-3 rounded-full bg-accent" />
-                      </div>
-                      <div className="flex-1 space-y-3">
-                        <div>
-                          <p className="text-sm text-muted-foreground">From</p>
-                          <p className="text-sm font-semibold">{searchTrip.fromAddress}</p>
-                        </div>
-                        <div>
-                          <p className="text-sm text-muted-foreground">To</p>
-                          <p className="text-sm font-semibold">{searchTrip.toAddress}</p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  {searchTrip.duration && (
-                    <div className="rounded-lg border border-border bg-card p-3">
-                      <div className="flex items-center gap-2 mb-1">
-                        <Clock className="h-4 w-4 text-muted-foreground" />
-                        <p className="text-xs font-medium">Duration</p>
-                      </div>
-                      <p className="text-sm">{searchTrip.duration}</p>
-                    </div>
-                  )}
-                  {searchTrip.distance && (
-                    <div className="rounded-lg border border-border bg-card p-3">
-                      <div className="flex items-center gap-2 mb-1">
-                        <Navigation2 className="h-4 w-4 text-muted-foreground" />
-                        <p className="text-xs font-medium">Distance</p>
-                      </div>
-                      <p className="text-sm">{searchTrip.distance}</p>
-                    </div>
-                  )}
-                  {searchTrip.fare !== null && searchTrip.fare !== undefined && (
-                    <div className="rounded-lg border border-border bg-card p-3">
-                      <div className="flex items-center gap-2 mb-1">
-                        <PhilippinePeso className="h-4 w-4 text-muted-foreground" />
-                        <p className="text-xs font-medium">Fare</p>
-                      </div>
-                      <p className="text-sm font-semibold">₱{searchTrip.fare.toFixed(2)}</p>
-                    </div>
-                  )}
-                  <div className="rounded-lg border border-border bg-card p-3">
-                    <p className="text-xs text-muted-foreground mb-1">Status</p>
-                    <p className="text-sm font-semibold capitalize">{searchTrip.status}</p>
-                  </div>
-                </div>
-
-                <div className="rounded-lg border border-border bg-muted/50 p-3">
-                  <p className="text-xs text-muted-foreground mb-1">Trip ID</p>
-                  <p className="text-sm font-mono">{searchTrip.id}</p>
-                </div>
-              </div>
-            )}
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
